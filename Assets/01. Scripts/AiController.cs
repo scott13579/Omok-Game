@@ -7,14 +7,13 @@ public class AiController : MonoBehaviour
 {
     public void Start()
     {
-        throw new NotImplementedException();
         Debug.Log("Test");
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        Debug.Log("Update Test");    
     }
     
 }
