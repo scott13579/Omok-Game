@@ -11,6 +11,7 @@ public class RenameMenu : MonoBehaviour
     public void Start()
     {
         Debug.Log("충돌 테스트");
+        Debug.Log("test");
     }
     
     
