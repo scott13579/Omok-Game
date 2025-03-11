@@ -15,4 +15,9 @@ public class Start : MonoBehaviour
     {
         
     }
+
+    void Syr()
+    {
+        int a = 0;
+    }
 }
