@@ -10,12 +10,8 @@ public class RenameMenu : MonoBehaviour
 {
     public void Start()
     {
-        
+        Debug.Log("충돌 테스트");
     }
     
-    // 깃허브 충돌 테스트
-    public void ConflictTest()
-    {
-        Debug.Log("Conflict Test");
-    }
+    
 }
