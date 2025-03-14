@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="" />
+    <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -49,7 +51,7 @@
   &quot;keyToString&quot;: {
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;OM-14-CoinPanelController&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;OM-18-TierManager&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -132,6 +134,8 @@
       <workItem from="1741666861276" duration="641000" />
       <workItem from="1741844816449" duration="4000" />
       <workItem from="1741844844628" duration="2992000" />
+      <workItem from="1741853226189" duration="780000" />
+      <workItem from="1741910858208" duration="8000" />
     </task>
     <servers />
   </component>
@@ -141,7 +145,6 @@
   <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="true" />
   <component name="UnityProjectDiscoverer">
-    <option name="hasUnityReference" value="true" />
     <option name="unityProject" value="true" />
     <option name="unityProjectFolder" value="true" />
   </component>
