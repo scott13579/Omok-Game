@@ -1,0 +1,10 @@
+using UnityEngine;
+
+public class ReplayPanelController : PanelController
+{
+    public override void OnClickBackButton()
+    {
+        // 부모 클래스의 HidePanel() 호출하여 패널 비활성화
+        base.OnClickBackButton();
+    }
+}
