@@ -4,7 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="" />
+    <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/BlockController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/BlockController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/03.Prefabs/Block.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/03.Prefabs/Block.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Game_syr.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Game_syr.unity" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -124,6 +129,8 @@
       <workItem from="1741666861276" duration="641000" />
       <workItem from="1741844616744" duration="4417000" />
       <workItem from="1741911848225" duration="11971000" />
+      <workItem from="1742115598521" duration="939000" />
+      <workItem from="1742169937293" duration="3072000" />
     </task>
     <servers />
   </component>

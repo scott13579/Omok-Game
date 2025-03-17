@@ -7,7 +7,8 @@ public class BlockController : MonoBehaviour
     [SerializeField] private GameObject blockPrefab;
     [SerializeField] private SpriteRenderer boardSprite;
     [SerializeField] private int boardSize = 15; // 오목판 크기
-    
+
+    private float stoneScale = 1.5f; // 오목 알 크기
     private Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
 
@@ -26,19 +27,25 @@ public class BlockController : MonoBehaviour
         // 블록 배열 초기화
         _blocks = new Block[boardSize, boardSize];
 
-        // 오목판 중심 오프셋 계산
-        Vector3 boardOffset = boardSprite.transform.position - new Vector3(boardSize / 2f - 0.5f, -boardSize / 2f + 0.5f, 0);
-        float blockSize = 1.0f;  // 블록 간 거리
+        // 오목판의 스프라이트 크기 계산
+        Bounds boardBounds = boardSprite.bounds;
+        float cellSize = boardBounds.size.x / boardSize; // 한 블록의 크기 (오목판 너비를 기준으로 계산)
+        Vector3 boardOrigin = boardBounds.min; // 블록을 좌하단부터 배치
 
         // 블록 생성 및 배치
         for (int row = 0; row < boardSize; row++)
         {
             for (int col = 0; col < boardSize; col++)
             {
-                Vector3 position = boardOffset + new Vector3(col * blockSize, -row * blockSize, 0);
+                // 블록의 위치 계산
+                Vector3 position = new Vector3(boardOrigin.x + cellSize * (col + 0.5f), boardOrigin.y + cellSize * (row + 0.5f), 0);
+                // 블록 생성
                 GameObject blockObject = Instantiate(blockPrefab, position, Quaternion.identity, transform);
-
+                // 블록 크기 조정
+                blockObject.transform.localScale = Vector3.one * cellSize;
+                // 블록 초기화
                 Block block = blockObject.GetComponent<Block>();
+                block.transform.localScale *= stoneScale; // 알 크기 조정
                 block._onBlockClicked += HandleBlockClick;
                 _blocks[row, col] = block;
             }
