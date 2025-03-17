@@ -31,6 +31,9 @@ public class GameResultPanelController : MonoBehaviour
         InitializePanel();
     }
 
+    /// <summary>
+    /// 패널 초기화
+    /// </summary>
     private void InitializePanel()
     {
         gameWinText.SetActive(false);
@@ -43,6 +46,9 @@ public class GameResultPanelController : MonoBehaviour
         rightGaugeImage.fillAmount = 0;
     }
 
+    /// <summary>
+    /// 텍스트 정보 업데이트
+    /// </summary>
     private void UpdateText()
     {
         currentTierText.text = $"현재 급수 : {_tierManager.currentTier.ToString()}";
@@ -62,6 +68,9 @@ public class GameResultPanelController : MonoBehaviour
         }
     }
     
+    /// <summary>
+    /// 게이지 바 정보 업데이트 
+    /// </summary>
     private void UpdateFillImage()
     {
         if (_tierManager.currentScore >= 0)
@@ -75,6 +84,11 @@ public class GameResultPanelController : MonoBehaviour
             rightGaugeImage.fillAmount = 0;
         }
     }
+    
+    /// <summary>
+    /// 게임 결과 화면
+    /// </summary>
+    /// <param name="isWin">게임 승패</param>
     private void ShowGameResult(bool isWin)
     {
         InitializePanel();
@@ -83,20 +97,16 @@ public class GameResultPanelController : MonoBehaviour
         {
             _tierManager.UpdateTier(true);
             gameWinText.SetActive(true);
-            
-            UpdateText();
-
-            UpdateFillImage();
         }
         else
         {
             _tierManager.UpdateTier(false);
             gameLoseText.SetActive(true);
-            
-            UpdateText();
-
-            UpdateFillImage();
         }
+        
+        UpdateText();
+
+        UpdateFillImage();
     }
     
     public void ClickWinButton()
