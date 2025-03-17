@@ -5,10 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/TierManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/TierManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Resources/DOTweenSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Resources/DOTweenSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Test.unity" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -140,6 +141,7 @@
       <workItem from="1741853226189" duration="780000" />
       <workItem from="1741910858112" duration="9526000" />
       <workItem from="1742170659261" duration="8689000" />
+      <workItem from="1742179702283" duration="7669000" />
     </task>
     <task id="LOCAL-00001" summary="OM-18 TierManager 내용 추가">
       <option name="closed" value="true" />

@@ -37,11 +37,21 @@ public class TierManager : MonoBehaviour
         if (isWin)
         {
             currentScore += 1;
+
+            if (currentScore >= 10)
+            {
+                currentScore = 10;
+            }
             CheckPromotion(currentScore);
         }
         else
         {
             currentScore -= 1;
+            
+            if (currentScore <= -3)
+            {
+                currentScore = -3;
+            }
             CheckDemotion(currentScore);
         }
         
@@ -57,11 +67,12 @@ public class TierManager : MonoBehaviour
     private void CheckPromotion(int score)
     {
         int promotionCondition = GetPromotionPoints(currentTier);
+        
         if (score >= promotionCondition)
         {
-            currentScore = 0;
             if (currentTier >= 2 && currentTier <= 18)
             {
+                currentScore = 0;
                 currentTier -= 1;
             }
         }
@@ -74,12 +85,12 @@ public class TierManager : MonoBehaviour
     private void CheckDemotion(int score)
     {
         int demotionCondition= -3;
+        
         if (score <= demotionCondition)
         {
-            currentScore = 0;
-            
             if (currentTier >= 1 && currentTier <= 17)
             {
+                currentScore = 0;
                 currentTier += 1;
             }
         }
@@ -95,6 +106,6 @@ public class TierManager : MonoBehaviour
         if (tier >= 10 && tier <= 18) return _pointsToPromotes[0];
         if (tier >= 5 && tier <= 9) return _pointsToPromotes[1];
         if (tier >= 2 && tier <= 4) return _pointsToPromotes[2];
-        return int.MaxValue;
+        return 10;
     }
 }

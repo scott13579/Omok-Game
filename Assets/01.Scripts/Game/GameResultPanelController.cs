@@ -7,10 +7,11 @@ public class GameResultPanelController : MonoBehaviour
 {
     [SerializeField] private GameObject gameWinText;
     [SerializeField] private GameObject gameLoseText;
+    [SerializeField] private TMP_Text currentTierText;
     
     [SerializeField] private TMP_Text promotionScoreText;
     [SerializeField] private TMP_Text demotionScoreText;
-    [SerializeField] private TMP_Text Text;
+    [SerializeField] private TMP_Text gameLeftForPromotionText;
 
     [SerializeField] private Image rightGaugeImage;
     [SerializeField] private Image leftGaugeImage;
@@ -35,26 +36,74 @@ public class GameResultPanelController : MonoBehaviour
         gameWinText.SetActive(false);
         gameLoseText.SetActive(false);
         
-        promotionScoreText.text = (_tierManager.GetPromotionPoints(_tierManager.currentTier) * 10).ToString();
+        UpdateText();
         demotionScoreText.text = "-30";
         
         leftGaugeImage.fillAmount = 0;
         rightGaugeImage.fillAmount = 0;
     }
 
-    private void ShowWinScreen()
+    private void UpdateText()
     {
-        _tierManager.UpdateTier(true);
-        gameWinText.SetActive(true);
-        
-        promotionScoreText.text = (_tierManager.GetPromotionPoints(_tierManager.currentTier) * 10).ToString();
-        
-        leftGaugeImage.fillAmount = 0;
-        rightGaugeImage.fillAmount = (float)_tierManager.currentScore / _tierManager.GetPromotionPoints(_tierManager.currentTier);
+        if (_tierManager.currentTier > 1)
+        {
+            promotionScoreText.text = (_tierManager.GetPromotionPoints(_tierManager.currentTier) * 10).ToString();
+            
+            gameLeftForPromotionText.text =
+                $"{(_tierManager.GetPromotionPoints(_tierManager.currentTier) - _tierManager.currentScore)} 게임 승라히면 승급합니다";
+        }
+        else
+        {
+            promotionScoreText.text = "최고 등급";
+            
+            gameLeftForPromotionText.text = "더 이상 승급 할 수 없습니다.";
+        }
     }
+    
+    private void UpdateFillImage()
+    {
+        if (_tierManager.currentScore >= 0)
+        {
+            leftGaugeImage.fillAmount = 0;
+            rightGaugeImage.fillAmount = (float)_tierManager.currentScore / _tierManager.GetPromotionPoints(_tierManager.currentTier);
+        }
+        else if (_tierManager.currentScore < 0)
+        {
+            leftGaugeImage.fillAmount = Mathf.Abs((float)_tierManager.currentScore) / 3;
+            rightGaugeImage.fillAmount = 0;
+        }
+    }
+    private void ShowGameResult(bool isWin)
+    {
+        InitializePanel();
 
+        if (isWin)
+        {
+            _tierManager.UpdateTier(true);
+            gameWinText.SetActive(true);
+            
+            UpdateText();
+
+            UpdateFillImage();
+        }
+        else
+        {
+            _tierManager.UpdateTier(false);
+            gameLoseText.SetActive(true);
+            
+            UpdateText();
+
+            UpdateFillImage();
+        }
+    }
+    
     public void ClickWinButton()
     {
-        ShowWinScreen();
+        ShowGameResult(true);
+    }
+    
+    public void ClickLoseButton()
+    {
+        ShowGameResult(false);
     }
 }
