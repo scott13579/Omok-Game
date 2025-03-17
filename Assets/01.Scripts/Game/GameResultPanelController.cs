@@ -45,6 +45,8 @@ public class GameResultPanelController : MonoBehaviour
 
     private void UpdateText()
     {
+        currentTierText.text = $"현재 급수 : {_tierManager.currentTier.ToString()}";
+        
         if (_tierManager.currentTier > 1)
         {
             promotionScoreText.text = (_tierManager.GetPromotionPoints(_tierManager.currentTier) * 10).ToString();
