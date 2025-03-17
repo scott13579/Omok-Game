@@ -10,6 +10,7 @@
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameManager.cs.meta" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" afterDir="false" />
     </list>
+
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -27,13 +28,20 @@
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/sihwani/OmokGame.git&quot;,
-    &quot;accountId&quot;: &quot;b0111006-7305-4093-aa5b-9e6acf8c531b&quot;
+    &quot;accountId&quot;: &quot;100f7687-9ddd-498e-8bd9-fee74447ff5f&quot;
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Assets/01.Scripts/Game/GameManager.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/../tic-tac-toe/Assets/Scripts/Game/GameUIController.cs" root0="SKIP_HIGHLIGHTING" />
-  </component>
+
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/82a2fd073ee449928e161903460426d72ae00/06/07b391e0/TweenSettingsExtensions.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/c3dca0e61d5249b79ac00f7b2c7a01ef176e00/5b/4837f672/RectTransform.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/01.Scripts/Common/CoinPanelCotroller.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock://C:/Users/hyeon/GitHub/OmokGame/Assets/Scenes/Main.unity" root0="SKIP_HIGHLIGHTING" />
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
@@ -48,6 +56,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;OM-16-GameUIController&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;OM-14-CoinPanelController&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
@@ -132,6 +141,8 @@
       <workItem from="1742105451237" duration="93000" />
       <workItem from="1742144234762" duration="384000" />
       <workItem from="1742172003292" duration="5646000" />
+      <workItem from="1741844816449" duration="4000" />
+      <workItem from="1741844844628" duration="2992000" />
     </task>
     <servers />
   </component>
