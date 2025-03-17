@@ -24,6 +24,7 @@ public class Block : MonoBehaviour
     private void Start()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        SetTransparency(0);
     }
 
     /// <summary>
@@ -37,12 +38,15 @@ public class Block : MonoBehaviour
         {
             case MarkerType.Black:
                 _spriteRenderer.sprite = blackStoneSprite;
+                SetTransparency(1.0f);
                 break;
             case MarkerType.White:
                 _spriteRenderer.sprite = whiteStoneSprite;
+                SetTransparency(1.0f);
                 break;
             case MarkerType.None:
                 _spriteRenderer.sprite = null;
+                SetTransparency(0);
                 break;
         }
     }
@@ -61,9 +65,21 @@ public class Block : MonoBehaviour
     /// </summary>
     private void OnMouseUpAsButton()
     {
+        Debug.Log($"Block clicked: {_currentMarker}");
         if (_currentMarker == MarkerType.None)
         {
             _onBlockClicked?.Invoke(this);
         }
+    }
+
+    /// <summary>
+    /// 블록 투명도 설정
+    /// </summary>
+    /// <param name="alpha"></param>
+    private void SetTransparency(float alpha)
+    {
+        Color color = _spriteRenderer.color;
+        color.a = alpha;
+        _spriteRenderer.color = color;
     }
 }
