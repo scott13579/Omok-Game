@@ -5,7 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameResultPanelController.cs.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/TierManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Game/TierManager.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -135,8 +138,18 @@
       <workItem from="1741844816449" duration="4000" />
       <workItem from="1741844844628" duration="2992000" />
       <workItem from="1741853226189" duration="780000" />
-      <workItem from="1741910858208" duration="8000" />
+      <workItem from="1741910858112" duration="9526000" />
+      <workItem from="1742170659261" duration="8689000" />
     </task>
+    <task id="LOCAL-00001" summary="OM-18 TierManager 내용 추가">
+      <option name="closed" value="true" />
+      <created>1741939288911</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1741939288911</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -145,11 +158,14 @@
   <component name="UnityCheckinConfiguration" checkUnsavedScenes="true" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="true" />
   <component name="UnityProjectDiscoverer">
+    <option name="hasUnityReference" value="true" />
     <option name="unityProject" value="true" />
     <option name="unityProjectFolder" value="true" />
   </component>
   <component name="UnityUnitTestConfiguration" currentTestLauncher="Both" />
   <component name="VcsManagerConfiguration">
     <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="OM-18 TierManager 내용 추가" />
+    <option name="LAST_COMMIT_MESSAGE" value="OM-18 TierManager 내용 추가" />
   </component>
 </project>

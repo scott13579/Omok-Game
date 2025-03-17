@@ -2,13 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class TierManager : MonoBehaviour
 {
-    private int _currentScore;
-    private int _currentTier;
+    public int currentScore;
+    public int currentTier;
 
-    private int[] _pointsToPromote = { 3, 5, 10 };
+    private readonly int[] _pointsToPromotes = { 3, 5, 10 };
 
     private void Start()
     {
@@ -23,8 +24,8 @@ public class TierManager : MonoBehaviour
     /// <param name="tier">유저 현재 급수</param>
     public void InitializeTier(int score, int tier)
     {
-        _currentScore = score;
-        _currentTier = tier;
+        currentScore = score;
+        currentTier = tier;
     }
 
     /// <summary>
@@ -35,13 +36,13 @@ public class TierManager : MonoBehaviour
     {
         if (isWin)
         {
-            _currentScore += 1;
-            CheckPromotion(_currentScore);
+            currentScore += 1;
+            CheckPromotion(currentScore);
         }
         else
         {
-            _currentScore -= 1;
-            CheckDemotion(_currentScore);
+            currentScore -= 1;
+            CheckDemotion(currentScore);
         }
         
         // 유저 정보에 현재 점수와 티어 전달
@@ -55,13 +56,13 @@ public class TierManager : MonoBehaviour
     /// <param name="score">유저 점수</param>
     private void CheckPromotion(int score)
     {
-        int promotionCondition= GetPromotionPoints(_currentTier);
+        int promotionCondition = GetPromotionPoints(currentTier);
         if (score >= promotionCondition)
         {
-            _currentScore = 0;
-            if (_currentTier >= 2 && _currentTier <= 18)
+            currentScore = 0;
+            if (currentTier >= 2 && currentTier <= 18)
             {
-                _currentTier -= 1;
+                currentTier -= 1;
             }
         }
     }
@@ -75,11 +76,11 @@ public class TierManager : MonoBehaviour
         int demotionCondition= -3;
         if (score <= demotionCondition)
         {
-            _currentScore = 0;
+            currentScore = 0;
             
-            if (_currentTier >= 1 && _currentTier <= 17)
+            if (currentTier >= 1 && currentTier <= 17)
             {
-                _currentTier += 1;
+                currentTier += 1;
             }
         }
     }
@@ -89,12 +90,11 @@ public class TierManager : MonoBehaviour
     /// </summary>
     /// <param name="tier">현재 급수</param>
     /// <returns>승급에 필요한 포인트</returns>
-    private int GetPromotionPoints(int tier)
+    public int GetPromotionPoints(int tier)
     {
-        if (tier >= 10 && tier <= 18) return _pointsToPromote[0];
-        if (tier >= 5 && tier <= 9) return _pointsToPromote[1];
-        if (tier >= 2 && tier <= 4) return _pointsToPromote[2];
+        if (tier >= 10 && tier <= 18) return _pointsToPromotes[0];
+        if (tier >= 5 && tier <= 9) return _pointsToPromotes[1];
+        if (tier >= 2 && tier <= 4) return _pointsToPromotes[2];
         return int.MaxValue;
     }
 }
-
