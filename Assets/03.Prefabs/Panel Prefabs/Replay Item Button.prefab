@@ -146,6 +146,7 @@ GameObject:
   - component: {fileID: 1035196997327180252}
   - component: {fileID: 2705513484627970479}
   - component: {fileID: 7704390616688222402}
+  - component: {fileID: 5084447640191777796}
   m_Layer: 5
   m_Name: Replay Item Button
   m_TagString: Untagged
@@ -256,6 +257,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5084447640191777796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4664047154638550903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bfd6ad55c4d4734e940390adbbaf1b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  matchText: {fileID: 5028878443061954789}
+  resultText: {fileID: 2225813470099819732}
 --- !u!1 &4912767106146194556
 GameObject:
   m_ObjectHideFlags: 0
