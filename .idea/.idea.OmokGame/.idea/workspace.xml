@@ -6,11 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Main_KWS.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Main_KWS.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameManager.cs" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Game/GameManager.cs.meta" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" afterDir="false" />
     </list>
-
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -55,6 +55,7 @@
   &quot;keyToString&quot;: {
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;OM-13-Panel-Panel-Main-Confirm-ShopPopup-ReplayPanel&quot;,
     &quot;git-widget-placeholder&quot;: &quot;OM-16-GameUIController&quot;,
     &quot;git-widget-placeholder&quot;: &quot;OM-14-CoinPanelController&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -137,6 +138,10 @@
       <workItem from="1741660674139" duration="1000" />
       <workItem from="1741662078208" duration="7000" />
       <workItem from="1741666861276" duration="641000" />
+      <workItem from="1741853542801" duration="666000" />
+      <workItem from="1741854223846" duration="2635000" />
+      <workItem from="1741911456582" duration="961000" />
+      <workItem from="1742169892375" duration="265000" />
       <workItem from="1741927684017" duration="6559000" />
       <workItem from="1742105451237" duration="93000" />
       <workItem from="1742144234762" duration="384000" />
