@@ -19,27 +19,23 @@ public class GameResultPanelController : MonoBehaviour
     [SerializeField] private Button confirmButton;
     
     private TierManager _tierManager;
-
-
+    
+    
     private void Awake()
     {
         _tierManager = GetComponent<TierManager>();
     }
-
-    private void Start()
-    {
-        InitializePanel();
-    }
+    
 
     /// <summary>
     /// 패널 초기화
     /// </summary>
-    private void InitializePanel()
+    public void InitializePanel(int score, int tier)
     {
         gameWinText.SetActive(false);
         gameLoseText.SetActive(false);
         
-        UpdateText();
+        UpdateText(score, tier);
         demotionScoreText.text = "-30";
         
         leftGaugeImage.fillAmount = 0;
@@ -49,16 +45,16 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 텍스트 정보 업데이트
     /// </summary>
-    private void UpdateText()
+    private void UpdateText(int score, int tier)
     {
-        currentTierText.text = $"현재 급수 : {_tierManager.currentTier.ToString()}";
+        currentTierText.text = $"현재 급수 : {tier.ToString()}";
         
-        if (_tierManager.currentTier > 1)
+        if (tier > 1)
         {
-            promotionScoreText.text = (_tierManager.GetPromotionPoints(_tierManager.currentTier) * 10).ToString();
+            promotionScoreText.text = (_tierManager.GetPromotionPoints(tier) * 10).ToString();
             
             gameLeftForPromotionText.text =
-                $"{(_tierManager.GetPromotionPoints(_tierManager.currentTier) - _tierManager.currentScore)} 게임 승라히면 승급합니다";
+                $"{(_tierManager.GetPromotionPoints(tier) - score)} 게임 승라히면 승급합니다";
         }
         else
         {
@@ -71,51 +67,41 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 게이지 바 정보 업데이트 
     /// </summary>
-    private void UpdateFillImage()
+    private void UpdateFillImage(int score, int tier)
     {
-        if (_tierManager.currentScore >= 0)
+        if (score >= 0)
         {
             leftGaugeImage.fillAmount = 0;
-            rightGaugeImage.fillAmount = (float)_tierManager.currentScore / _tierManager.GetPromotionPoints(_tierManager.currentTier);
+            rightGaugeImage.fillAmount = (float)score / _tierManager.GetPromotionPoints(tier);
         }
-        else if (_tierManager.currentScore < 0)
+        else if (score < 0)
         {
-            leftGaugeImage.fillAmount = Mathf.Abs((float)_tierManager.currentScore) / 3;
+            leftGaugeImage.fillAmount = Mathf.Abs((float)score) / 3;
             rightGaugeImage.fillAmount = 0;
         }
     }
-    
+
     /// <summary>
     /// 게임 결과 화면
     /// </summary>
     /// <param name="isWin">게임 승패</param>
-    private void ShowGameResult(bool isWin)
+    /// <param name="score">게임 종료 후 점수</param>
+    /// <param name="tier">게임 종료 후 급수</param>
+    public void ShowGameResult(bool isWin,int score, int tier)
     {
-        InitializePanel();
+        InitializePanel(score, tier);
 
         if (isWin)
         {
-            _tierManager.UpdateTier(true);
             gameWinText.SetActive(true);
         }
         else
         {
-            _tierManager.UpdateTier(false);
             gameLoseText.SetActive(true);
         }
         
-        UpdateText();
+        UpdateText(score, tier);
 
-        UpdateFillImage();
-    }
-    
-    public void ClickWinButton()
-    {
-        ShowGameResult(true);
-    }
-    
-    public void ClickLoseButton()
-    {
-        ShowGameResult(false);
+        UpdateFillImage(score, tier);
     }
 }

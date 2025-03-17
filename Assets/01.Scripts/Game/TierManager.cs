@@ -6,15 +6,24 @@ using UnityEngine.Serialization;
 
 public class TierManager : MonoBehaviour
 {
-    public int currentScore;
-    public int currentTier;
+    private int _currentScore;
+    private int _currentTier;
 
     private readonly int[] _pointsToPromotes = { 3, 5, 10 };
+    
+    private GameResultPanelController _gameResultPanelController;
+
+    private void Awake()
+    {
+        _gameResultPanelController = GetComponent<GameResultPanelController>();
+    }
 
     private void Start()
     {
         // 최초 로그인 시 점수
         InitializeTier(0,18);
+        
+        _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
     }
 
     /// <summary>
@@ -24,8 +33,8 @@ public class TierManager : MonoBehaviour
     /// <param name="tier">유저 현재 급수</param>
     public void InitializeTier(int score, int tier)
     {
-        currentScore = score;
-        currentTier = tier;
+        _currentScore = score;
+        _currentTier = tier;
     }
 
     /// <summary>
@@ -36,28 +45,30 @@ public class TierManager : MonoBehaviour
     {
         if (isWin)
         {
-            currentScore += 1;
+            _currentScore += 1;
 
-            if (currentScore >= 10)
+            if (_currentScore >= 10)
             {
-                currentScore = 10;
+                _currentScore = 10;
             }
-            CheckPromotion(currentScore);
+            CheckPromotion(_currentScore);
         }
         else
         {
-            currentScore -= 1;
+            _currentScore -= 1;
             
-            if (currentScore <= -3)
+            if (_currentScore <= -3)
             {
-                currentScore = -3;
+                _currentScore = -3;
             }
-            CheckDemotion(currentScore);
+            CheckDemotion(_currentScore);
         }
         
         // 유저 정보에 현재 점수와 티어 전달
         // GameManager.Instance.userScore = _currentScore;
         // GameManager.Instance.userTier = _currentTier;
+        
+        _gameResultPanelController.ShowGameResult(isWin, _currentScore, _currentTier);
     }
 
     /// <summary>
@@ -66,14 +77,14 @@ public class TierManager : MonoBehaviour
     /// <param name="score">유저 점수</param>
     private void CheckPromotion(int score)
     {
-        int promotionCondition = GetPromotionPoints(currentTier);
+        int promotionCondition = GetPromotionPoints(_currentTier);
         
         if (score >= promotionCondition)
         {
-            if (currentTier >= 2 && currentTier <= 18)
+            if (_currentTier >= 2 && _currentTier <= 18)
             {
-                currentScore = 0;
-                currentTier -= 1;
+                _currentScore = 0;
+                _currentTier -= 1;
             }
         }
     }
@@ -88,10 +99,10 @@ public class TierManager : MonoBehaviour
         
         if (score <= demotionCondition)
         {
-            if (currentTier >= 1 && currentTier <= 17)
+            if (_currentTier >= 1 && _currentTier <= 17)
             {
-                currentScore = 0;
-                currentTier += 1;
+                _currentScore = 0;
+                _currentTier += 1;
             }
         }
     }
@@ -107,5 +118,15 @@ public class TierManager : MonoBehaviour
         if (tier >= 5 && tier <= 9) return _pointsToPromotes[1];
         if (tier >= 2 && tier <= 4) return _pointsToPromotes[2];
         return 10;
+    }
+
+    public void OnClickWinGame()
+    {
+        UpdateTier(true);
+    }
+
+    public void OnClickLoseGame()
+    {
+        UpdateTier(false);
     }
 }
