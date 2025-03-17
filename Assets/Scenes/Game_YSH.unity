@@ -166,11 +166,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 356a18a0b1244174abc4a0b7275d8ee5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  settingsPanel: {fileID: 0}
-  confirmPanel: {fileID: 0}
-  signinPanel: {fileID: 0}
-  signupPanel: {fileID: 0}
-  replayPanel: {fileID: 0}
 --- !u!1 &375150290
 GameObject:
   m_ObjectHideFlags: 0

@@ -120,7 +120,7 @@ public class GameManager : Singleton<GameManager>
         gameUIController.SetGameUIMode(gameUIController.GameUIMode.Init);
         
         // 턴 시작
-        SetTurn(TurnType.PlayerA);
+        // SetTurn(TurnType.PlayerA);
     }
     
     /// <summary>
