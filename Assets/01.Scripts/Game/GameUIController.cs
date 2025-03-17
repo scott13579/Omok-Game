@@ -14,6 +14,8 @@ public class GameUIController : MonoBehaviour
         Init,
         TurnA,
         TurnB,
+        
+        //틱택토는 게임오버밖에 없었지만 오목은 승무패를 모두 생각해야함.
         GameOverAWin,
         GameOverBWin,
         GameOverDraw
@@ -51,7 +53,7 @@ public class GameUIController : MonoBehaviour
                 canvasGroupB.alpha = EnableAlpha;
                 break;
             //오목에서는 승 무 패 모두 생각해야함.
-            //추가로 백돌 승과 같은 문구도 SetActive 추가필요.
+            //추가로 백돌 승과 같은 문구도 SetActive 추가필요? 혹은 다른 방식 생각 가능.
             case GameUIMode.GameOverAWin:
                 canvasGroupA.gameObject.SetActive(false);
                 canvasGroupB.gameObject.SetActive(false);
@@ -82,6 +84,7 @@ public class GameUIController : MonoBehaviour
         }
     }
 
+    //아래는 게임매니저가 있어야 동작함. 하지만 게임매니저를 넣으면 다른것들까지 넣어줘야 오류가 발생하지 않음.
     /*public void OnClickGameOverButton()
     {
         GameManager.Instance.OpenConfirmPanel("게임을 종료하시겠습니까?", () =>
