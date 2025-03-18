@@ -104,8 +104,8 @@ public class TierManager : MonoBehaviour
         {
             if (_currentTier >= 1 && _currentTier <= 17)
             {
-                _currentScore = 0;
                 _currentTier += 1;
+                _currentScore = GetPromotionPoints(_currentTier) - 1;
             }
         }
     }
