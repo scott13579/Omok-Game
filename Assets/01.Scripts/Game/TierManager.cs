@@ -31,6 +31,9 @@ public class TierManager : MonoBehaviour
         GameOver();
     }
 
+    /// <summary>
+    /// BC에서 게임 종료 시 매개변수로 게임 결과 값을 받아 게임 종료 화면 생성
+    /// </summary>
     public void GameOver()
     {
         GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas);
