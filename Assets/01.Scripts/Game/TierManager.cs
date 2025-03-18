@@ -9,25 +9,36 @@ public class TierManager : MonoBehaviour
     private int _currentScore;
     private int _currentTier;
 
+    [SerializeField] private GameObject gameResultPanelPrefab;
+    [SerializeField] private Transform canvas;
+    
     // 필요 승급 포인트
     private readonly int[] _pointsToPromotes = { 3, 5, 10 };
 
-    // 게임 결과 종류, 삭제 예정
-    public enum GameResultType { Win, Lose, Draw }
-    
     private GameResultPanelController _gameResultPanelController;
+    
+    // 게임 결과 종류
+    public enum GameResultType { Win, Lose, Draw }
 
     private void Awake()
     {
-        _gameResultPanelController = GetComponent<GameResultPanelController>();
+        // 최초 로그인 시 점수, User.Pre 의 점수로 할당
+        InitializeTier(-2,2);
     }
 
     private void Start()
     {
-        // 최초 로그인 시 점수, User.Pre 의 점수로 할당
-        InitializeTier(0,18);
-        
+        GameOver();
+    }
+
+    public void GameOver()
+    {
+        GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas);
+        _gameResultPanelController = gameResultPanel.GetComponent<GameResultPanelController>();
         _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
+        
+        // 테스트용
+        UpdateTier(GameResultType.Lose);
     }
 
     /// <summary>
@@ -71,7 +82,7 @@ public class TierManager : MonoBehaviour
         // GameManager.Instance.userScore = _currentScore;
         // GameManager.Instance.userTier = _currentTier;
         
-        _gameResultPanelController.ShowGameResult(gameResultType, _currentScore, _currentTier);
+        _gameResultPanelController.ShowGameResult(gameResultType, _currentScore, _currentTier, GetPromotionPoints(_currentTier));
     }
 
     /// <summary>
@@ -121,23 +132,5 @@ public class TierManager : MonoBehaviour
         if (tier >= 5 && tier <= 9) return _pointsToPromotes[1];
         if (tier >= 2 && tier <= 4) return _pointsToPromotes[2];
         return 10;
-    }
-
-    // 테스트용 함수, 삭제 예정
-    public void OnClickWinGame()
-    {
-        UpdateTier(GameResultType.Win);
-    }
-
-    // 테스트용 함수, 삭제 예정
-    public void OnClickLoseGame()
-    {
-        UpdateTier(GameResultType.Lose);
-    }
-
-    // 테스트용 함수, 삭제 예정
-    public void OnClickDrawGame()
-    {
-        UpdateTier(GameResultType.Draw);
     }
 }

@@ -19,14 +19,6 @@ public class GameResultPanelController : MonoBehaviour
     [SerializeField] private Image leftGaugeImage;
 
     [SerializeField] private Button confirmButton;
-    
-    private TierManager _tierManager;
-    
-    
-    private void Awake()
-    {
-        _tierManager = GetComponent<TierManager>();
-    }
 
     /// <summary>
     /// 패널 초기화
@@ -37,7 +29,6 @@ public class GameResultPanelController : MonoBehaviour
         gameLoseText.SetActive(false);
         gameDrawText.SetActive(false);
         
-        UpdateText(score, tier);
         demotionScoreText.text = "-30";
         
         leftGaugeImage.fillAmount = 0;
@@ -47,16 +38,16 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 텍스트 정보 업데이트
     /// </summary>
-    private void UpdateText(int score, int tier)
+    private void UpdateText(int score, int tier, int promotionPoints)
     {
         currentTierText.text = $"현재 급수 : {tier.ToString()}";
         
         if (tier > 1)
         {
-            promotionScoreText.text = (_tierManager.GetPromotionPoints(tier) * 10).ToString();
+            promotionScoreText.text = (promotionPoints * 10).ToString();
             
             gameLeftForPromotionText.text =
-                $"{(_tierManager.GetPromotionPoints(tier) - score)} 게임 승라히면 승급합니다";
+                $"{promotionPoints - score} 게임 승라히면 승급합니다";
         }
         else
         {
@@ -69,12 +60,12 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 게이지 바 정보 업데이트 
     /// </summary>
-    private void UpdateFillImage(int score, int tier)
+    private void UpdateFillImage(int score, int tier, int promotionPoints)
     {
         if (score >= 0)
         {
             leftGaugeImage.fillAmount = 0;
-            rightGaugeImage.fillAmount = (float)score / _tierManager.GetPromotionPoints(tier);
+            rightGaugeImage.fillAmount = (float)score / promotionPoints;
         }
         else
         {
@@ -89,7 +80,7 @@ public class GameResultPanelController : MonoBehaviour
     /// <param name="gameResultType">게임 결과 종류</param>
     /// <param name="score">게임 종료 후 점수</param>
     /// <param name="tier">게임 종료 후 급수</param>
-    public void ShowGameResult(TierManager.GameResultType gameResultType, int score, int tier)
+    public void ShowGameResult(TierManager.GameResultType gameResultType, int score, int tier, int promotionPoints)
     {
         InitializePanel(score, tier);
 
@@ -106,9 +97,9 @@ public class GameResultPanelController : MonoBehaviour
                 break;
         }
         
-        UpdateText(score, tier);
+        UpdateText(score, tier, promotionPoints);
 
-        UpdateFillImage(score, tier);
+        UpdateFillImage(score, tier, promotionPoints);
     }
 
     // 메인 씬으로 변경
