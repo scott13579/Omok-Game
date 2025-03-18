@@ -9,7 +9,11 @@ public class TierManager : MonoBehaviour
     private int _currentScore;
     private int _currentTier;
 
+    // 필요 승급 포인트
     private readonly int[] _pointsToPromotes = { 3, 5, 10 };
+
+    // 게임 결과 종류, 삭제 예정
+    public enum GameResultType { Win, Lose, Draw }
     
     private GameResultPanelController _gameResultPanelController;
 
@@ -20,7 +24,7 @@ public class TierManager : MonoBehaviour
 
     private void Start()
     {
-        // 최초 로그인 시 점수
+        // 최초 로그인 시 점수, User.Pre 의 점수로 할당
         InitializeTier(0,18);
         
         _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
@@ -40,35 +44,34 @@ public class TierManager : MonoBehaviour
     /// <summary>
     /// 게임에서 이기거나 지면 점수 변경 및 승급,강등 조건 체크
     /// </summary>
-    /// <param name="isWin">게임 결과</param>
-    public void UpdateTier(bool isWin)
+    /// <param name="gameResultType">게임 결과</param>
+    public void UpdateTier(GameResultType gameResultType)
     {
-        if (isWin)
+        switch (gameResultType)
         {
-            _currentScore += 1;
-
-            if (_currentScore >= 10)
-            {
-                _currentScore = 10;
-            }
-            CheckPromotion(_currentScore);
-        }
-        else
-        {
-            _currentScore -= 1;
-            
-            if (_currentScore <= -3)
-            {
-                _currentScore = -3;
-            }
-            CheckDemotion(_currentScore);
+            case GameResultType.Win:
+                
+                _currentScore += 1;
+                if (_currentScore >= 10) _currentScore = 10;
+                CheckPromotion(_currentScore);
+                
+                break;
+            case GameResultType.Lose:
+                
+                _currentScore -= 1;
+                if (_currentScore <= -3) _currentScore = -3;
+                CheckDemotion(_currentScore);
+                
+                break;
+            case GameResultType.Draw:
+                break;
         }
         
-        // 유저 정보에 현재 점수와 티어 전달
+        // 유저 정보에 현재 점수와 티어 전달, User.Pre 의 점수로 변경 예정
         // GameManager.Instance.userScore = _currentScore;
         // GameManager.Instance.userTier = _currentTier;
         
-        _gameResultPanelController.ShowGameResult(isWin, _currentScore, _currentTier);
+        _gameResultPanelController.ShowGameResult(gameResultType, _currentScore, _currentTier);
     }
 
     /// <summary>
@@ -120,13 +123,21 @@ public class TierManager : MonoBehaviour
         return 10;
     }
 
+    // 테스트용 함수, 삭제 예정
     public void OnClickWinGame()
     {
-        UpdateTier(true);
+        UpdateTier(GameResultType.Win);
     }
 
+    // 테스트용 함수, 삭제 예정
     public void OnClickLoseGame()
     {
-        UpdateTier(false);
+        UpdateTier(GameResultType.Lose);
+    }
+
+    // 테스트용 함수, 삭제 예정
+    public void OnClickDrawGame()
+    {
+        UpdateTier(GameResultType.Draw);
     }
 }

@@ -1,14 +1,16 @@
 ﻿using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GameResultPanelController : MonoBehaviour
 {
     [SerializeField] private GameObject gameWinText;
     [SerializeField] private GameObject gameLoseText;
-    [SerializeField] private TMP_Text currentTierText;
+    [SerializeField] private GameObject gameDrawText;
     
+    [SerializeField] private TMP_Text currentTierText;
     [SerializeField] private TMP_Text promotionScoreText;
     [SerializeField] private TMP_Text demotionScoreText;
     [SerializeField] private TMP_Text gameLeftForPromotionText;
@@ -25,7 +27,6 @@ public class GameResultPanelController : MonoBehaviour
     {
         _tierManager = GetComponent<TierManager>();
     }
-    
 
     /// <summary>
     /// 패널 초기화
@@ -34,6 +35,7 @@ public class GameResultPanelController : MonoBehaviour
     {
         gameWinText.SetActive(false);
         gameLoseText.SetActive(false);
+        gameDrawText.SetActive(false);
         
         UpdateText(score, tier);
         demotionScoreText.text = "-30";
@@ -74,7 +76,7 @@ public class GameResultPanelController : MonoBehaviour
             leftGaugeImage.fillAmount = 0;
             rightGaugeImage.fillAmount = (float)score / _tierManager.GetPromotionPoints(tier);
         }
-        else if (score < 0)
+        else
         {
             leftGaugeImage.fillAmount = Mathf.Abs((float)score) / 3;
             rightGaugeImage.fillAmount = 0;
@@ -84,24 +86,34 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 게임 결과 화면
     /// </summary>
-    /// <param name="isWin">게임 승패</param>
+    /// <param name="gameResultType">게임 결과 종류</param>
     /// <param name="score">게임 종료 후 점수</param>
     /// <param name="tier">게임 종료 후 급수</param>
-    public void ShowGameResult(bool isWin,int score, int tier)
+    public void ShowGameResult(TierManager.GameResultType gameResultType, int score, int tier)
     {
         InitializePanel(score, tier);
 
-        if (isWin)
+        switch (gameResultType)
         {
-            gameWinText.SetActive(true);
-        }
-        else
-        {
-            gameLoseText.SetActive(true);
+            case TierManager.GameResultType.Win:
+                gameWinText.SetActive(true);
+                break;
+            case TierManager.GameResultType.Lose:
+                gameLoseText.SetActive(true);
+                break;
+            case TierManager.GameResultType.Draw:
+                gameDrawText.SetActive(true);
+                break;
         }
         
         UpdateText(score, tier);
 
         UpdateFillImage(score, tier);
+    }
+
+    // 메인 씬으로 변경
+    public void OnClickConfirmButton()
+    {
+        // SceneManager.LoadScene()
     }
 }
