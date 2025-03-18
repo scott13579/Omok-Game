@@ -15,7 +15,7 @@
 //     [SerializeField] private GameObject replayPanel;
 //     
 //     private BlockController _blockController;
-//     private GameUIController gameUIController;
+//     private GameUIController _gameUIController;
 //     // private GameResult.Gameresult _gameResult;
 //     
 //     private Canvas _canvas;
@@ -39,7 +39,7 @@
 //     private void Start()
 //     { 
 //         // OpenSigninPanel();          // 시작 시 로그인 창 출력
-//         // cointCount = UserInformation.CoinCount;
+//         // coinCount = UserInformation.CoinCount;
 //     }
 //
 //     // GameScene 호출하는 메서드
@@ -61,19 +61,19 @@
 //         if (_canvas != null)
 //         {
 //             var settingsPanelObject = Instantiate(settingsPanel, _canvas.transform);
-//             settingsPanelObject.GetComponent<PanelController>().Show();
+//             settingsPanelObject.GetComponent<PanelController>().ShowPanel();
 //         }
 //     }
 //     
 //     // ConfirmPanel 호출하는 메서드
 //     public void OpenConfirmPanel(string message,
-//         ConfirmPanelController.OnConfirmButtonClick onConfirmButtonClick)
+//         Action onConfirmButtonClick)
 //     {
 //         if (_canvas != null)
 //         {
 //             var confirmPanelObject = Instantiate(confirmPanel, _canvas.transform);
 //             confirmPanelObject.GetComponent<ConfirmPanelController>()
-//                 .Show(message, onConfirmButtonClick);
+//                 .SetupPanel(message, onConfirmButtonClick);
 //         }
 //     }
 //
@@ -98,14 +98,14 @@
 //     public void OpenReplayPanel()
 //     {
 //         var replayPanelObject = Instantiate(replayPanel, _canvas.transform);
-//         replayPanelObject.GetComponent<PanelController>().Show();
+//         replayPanelObject.GetComponent<PanelController>().ShowPanel();
 //     
 //     }
 //
 //     // GameOverPanel 호출 메서드
 //     public void OpenGameOverPanel()
 //     {
-//         gameUIController.SetGameUIMode(gameUIController.GameUIMode.GameOver);
+//         _gameUIController.SetGameUIMode(GameUIController.GameUIMode.GameOver);
 //     }
 //
 //     private void StartGame()
@@ -114,10 +114,10 @@
 //         _board = new PlayerType[15, 15];
 //         
 //         // 블록 초기화
-//         _blockController.InitBlocks();
+//         _blockController.GenerateBoard();
 //         
 //         // Game UI 초기화
-//         gameUIController.SetGameUIMode(gameUIController.GameUIMode.Init);
+//         _gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
 //         
 //         // 턴 시작
 //         // SetTurn(TurnType.PlayerA);
@@ -137,13 +137,13 @@
 //         if (playerType == PlayerType.PlayerA)
 //         {
 //             _board[row, col] = playerType;
-//             _blockController.PlaceMarker(Block.MarkerType.BlackStone, row, col);
+//             _blockController.PlaceMarker(Block.MarkerType.Black, row, col);
 //             return true;
 //         }
 //         else if (playerType == PlayerType.PlayerB)
 //         {
 //             _board[row, col] = playerType;
-//             _blockController.PlaceMarker(Block.MarkerType.WhiteStone, row, col);
+//             _blockController.PlaceMarker(Block.MarkerType.White, row, col);
 //             return true;
 //         }
 //         return false;
@@ -154,7 +154,7 @@
 //     //     switch (turnType)
 //     //     {
 //     //         case TurnType.PlayerA:
-//     //             gameUIController.SetGameUIMode(gameUIController.GameUIMode.TurnA);
+//     //             _gameUIController.SetGameUIMode(GameUIController.GameUIMode.TurnA);
 //     //             _blockController.OnBlockClickedDelegate = (row, col) =>
 //     //             {
 //     //                 if (SetNewBoardValue(PlayerType.PlayerA, row, col))
@@ -179,7 +179,7 @@
 //     //
 //     //         case TurnType.PlayerB:
 //     //         {
-//     //             gameUIController.SetGameUIMode(gameUIController.GameUIMode.TurnB);
+//     //             _gameUIController.SetGameUIMode(GameUIController.GameUIMode.TurnB);
 //     //             
 //     //             var result = MinimaxAIController.GetBestMove(_board);
 //     //             if (result.HasValue)
@@ -243,7 +243,7 @@
 //     private void EndGame(GameResult gameResult)
 //     {
 //         // 게임오버 표시
-//         gameUIController.SetGameUIMode(gameUIController.GameUIMode.GameOver);
+//         _gameUIController.SetGameUIMode(GameUIController.GameUIMode.GameOver);
 //         _blockController.OnBlockClickedDelegate = null;
 //         
 //         //TODO: GameResult클래스에서 구현된 게임 오버(Win/Lose/Draw) 메서드 실행 
@@ -270,7 +270,7 @@
 //         {
 //             // 씬에 배치된 오브젝트 찾기(BlockController, GameUIController)
 //             var blockController = GameObject.FindObjectOfType<BlockController>();
-//             gameUIController = GameObject.FindObjectOfType<GameUIController>();
+//             _gameUIController = GameObject.FindObjectOfType<GameUIController>();
 //             
 //             // 게임 시작
 //             StartGame();
@@ -278,16 +278,16 @@
 //             if (blockController != null)
 //             {
 //                 // Block Controller 초기화
-//                 blockController.InitBlocks();
+//                 _blockController.GenerateBoard();
 //             }
 //             else
 //             {
 //                 Debug.Log("Block Controller is null");
 //             }
 //
-//             if (gameUIController != null)
+//             if (_gameUIController != null)
 //             {
-//                 gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
+//                 _gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
 //             }
 //             else
 //             {
