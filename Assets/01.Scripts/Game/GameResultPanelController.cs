@@ -80,6 +80,7 @@ public class GameResultPanelController : MonoBehaviour
     /// <param name="gameResultType">게임 결과 종류</param>
     /// <param name="score">게임 종료 후 점수</param>
     /// <param name="tier">게임 종료 후 급수</param>
+    /// <param name="promotionPoints">필요 승급 포인트</param>
     public void ShowGameResult(TierManager.GameResultType gameResultType, int score, int tier, int promotionPoints)
     {
         InitializePanel(score, tier);
