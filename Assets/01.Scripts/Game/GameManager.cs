@@ -78,16 +78,6 @@ public class GameManager : Singleton<GameManager>
                 .Show(message, onConfirmButtonClick);
         }
     }
-    
-    // OpenConfirmPanel 테스트 코드. 지워도 됨
-    public void OpenConfirmPanelForTest()
-    {
-        OpenConfirmPanel("테스트 메시지", () =>
-        {
-            Debug.Log("확인 버튼 동작 실행됨");
-            // 추가 동작 실행 (예: Application.Quit() 대신 다른 테스트 동작)
-        });
-    }
 
     // SigninPanel 호출 메서드
     public void OpenSigninPanel()

@@ -12,4 +12,17 @@ public class ShopPanelController : PanelController
     {
         base.OnClickBackButton(); // 부모 클래스의 HidePanel() 호출하여 패널 비활성화
     }
+
+    public void OnClickShopItemButton(int index)
+    {
+        switch (index)
+        {
+            case 0:
+                Debug.Log("광고 보고 코인 100개 추가");
+                break;
+            case 1:
+                Debug.Log("코인 100개 구매");
+                break;
+        }
+    }
 }
