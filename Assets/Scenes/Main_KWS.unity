@@ -204,7 +204,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1119397}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 942377856}
+        m_TargetAssemblyTypeName: MainPanelController, Assembly-CSharp
+        m_MethodName: OnClickPlayButton
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1119397
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1223,12 +1235,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09115e8401069a449a0e50a935076801, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  CoinText: {fileID: 1142436747}
   canvasTransform: {fileID: 1565866412}
   replayPanelPrefab: {fileID: 6522165851036481057, guid: 79359e29d959ada41b4858d32e02f4d0, type: 3}
   rankingPanelPrefab: {fileID: 6522165851036481057, guid: 34915a8c2f7de1340b01bb995c502b0e, type: 3}
   shopPanelPrefab: {fileID: 6522165851036481057, guid: 448501409365e7f4f80d2c38b610df6f, type: 3}
   settingsPanelPrefab: {fileID: 6522165851036481057, guid: da02edd9f8377404c8f6e30979477615, type: 3}
-  confirmPanelPrefab: {fileID: 5440722811237793094, guid: cd2f2316f3c53414ba5cf569203398e5, type: 3}
 --- !u!1 &1007101311
 GameObject:
   m_ObjectHideFlags: 0

@@ -46,13 +46,15 @@ public class GameManager : Singleton<GameManager>
     public void ChangeToGameScene(GameType gameType)
     {
         _gameType = gameType; // GameType에 대한 정보 삭제 시 삭제 필
-        SceneManager.LoadScene("Game");
+        //SceneManager.LoadScene("Game");
+        SceneManager.LoadScene("Game_KWS");
     }
     
     // MainScene 호출하는 메서드
     public void ChangeToMainScene()
     {
-        SceneManager.LoadScene("Main");
+        //SceneManager.LoadScene("Main");
+        SceneManager.LoadScene("Main_KWS");
     }
 
     // SettingsPanel 호출하는 메서드
