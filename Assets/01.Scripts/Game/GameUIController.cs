@@ -96,13 +96,13 @@ public class GameUIController : MonoBehaviour
     public void OnClickSettingsButton() 
     {
         GameManager.Instance.OpenSettingsPanel();
-    }
-
+    }*/
+    
     public void OnClickBackButton()
     {
-        GameManager.Instance.OpenConfirmPanel("게임을 종료하시겠습니까?", () =>
+        GameManager.Instance.OpenConfirmPanel("게임을 기권하시겠습니까?", () =>
         {
             GameManager.Instance.ChangeToMainScene();
         });
-    }*/
+    }
 }
