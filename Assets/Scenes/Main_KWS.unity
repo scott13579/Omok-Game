@@ -593,9 +593,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 942377856}
-        m_TargetAssemblyTypeName: MainPanelController, Assembly-CSharp
-        m_MethodName: OnClickSettingsButton
+      - m_Target: {fileID: 1389584323}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OpenSettingsPanel
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -788,6 +788,7 @@ GameObject:
   - component: {fileID: 662051872}
   - component: {fileID: 662051871}
   - component: {fileID: 662051870}
+  - component: {fileID: 662051873}
   m_Layer: 5
   m_Name: Test Button
   m_TagString: Untagged
@@ -859,9 +860,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 942377856}
-        m_TargetAssemblyTypeName: MainPanelController, Assembly-CSharp
-        m_MethodName: OpenConfirmPanel
+      - m_Target: {fileID: 1389584323}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: OpenConfirmPanelForTest
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -909,6 +910,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 662051868}
   m_CullTransparentMesh: 1
+--- !u!114 &662051873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 662051868}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b81fb46327a24c4b9c779277c04d3047, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &663315480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1686,6 +1699,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1282348755}
   m_CullTransparentMesh: 1
+--- !u!1 &1389584322
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1389584324}
+  - component: {fileID: 1389584323}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1389584323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1389584322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 356a18a0b1244174abc4a0b7275d8ee5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  coinCount: 0
+  settingsPanel: {fileID: 6522165851036481057, guid: da02edd9f8377404c8f6e30979477615, type: 3}
+  confirmPanel: {fileID: 5440722811237793094, guid: cd2f2316f3c53414ba5cf569203398e5, type: 3}
+  signinPanel: {fileID: 0}
+  signupPanel: {fileID: 0}
+  replayPanel: {fileID: 0}
+--- !u!4 &1389584324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1389584322}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1565866408
 GameObject:
   m_ObjectHideFlags: 0
@@ -2618,3 +2681,4 @@ SceneRoots:
   - {fileID: 1869170222}
   - {fileID: 1565866412}
   - {fileID: 1007101314}
+  - {fileID: 1389584324}
