@@ -101,7 +101,6 @@ public class GameManager : Singleton<GameManager>
     {
         var replayPanelObject = Instantiate(replayPanel, _canvas.transform);
         replayPanelObject.GetComponent<PanelController>().ShowPanel();
-    
     }
 
     // GameOverPanel 호출 메서드
