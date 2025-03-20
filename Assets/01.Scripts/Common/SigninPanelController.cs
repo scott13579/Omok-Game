@@ -46,12 +46,11 @@ public class SigninPanelController : MonoBehaviour
         }
         else if (password == storedData.userPassword)
         {
-            _currentUserId = id;
-            _currnetUserData = storedData;
+            UserInformations.Instance.InitalizeUser(id, storedData);
+            
             ShowCheckPanel("로그인에 성공했습니다.");
-            Debug.Log($"코인 : {_currnetUserData.coin}");
-            Debug.Log($"점수 : {_currnetUserData.score}");
-            Debug.Log($"급수 : {_currnetUserData.tier}");
+            
+            // 메인 패널로 이동
         }
     }
     
