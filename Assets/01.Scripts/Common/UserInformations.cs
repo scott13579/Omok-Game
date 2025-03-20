@@ -73,7 +73,7 @@ public class UserInformations : Singleton<UserInformations>
         _currentUserData = null;
     }
     
-    public override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         
     }

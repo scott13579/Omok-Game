@@ -42,5 +42,5 @@ public abstract class Singleton<T> : MonoBehaviour where T : Component
         }
     }
 
-    public abstract void OnSceneLoaded(Scene scene, LoadSceneMode mode);
+    protected abstract void OnSceneLoaded(Scene scene, LoadSceneMode mode);
 }
