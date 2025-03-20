@@ -443,7 +443,7 @@ public class GameManager : Singleton<GameManager>
         }
     }
 
-    public override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // OnSceneLoaded에 불려올 씬 이름이 일치해야 합니다.
         if (scene.name == "Game")
