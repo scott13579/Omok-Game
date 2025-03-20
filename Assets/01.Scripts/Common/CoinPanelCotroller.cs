@@ -28,11 +28,8 @@ public class CoinPanelController : MonoBehaviour
 
     private void Start()
     {
-        // 유저인포, 게임 매니저 작성 시 삭제
-        InitCoinCount(1000);
-        
         // 유저 정보의 코인 갯수로 초기화
-        // InitCoinCount(GameManager.Instance.coinCount);
+        InitCoinCount(UserInformations.Instance.GetCoin());
     }
 
     /// <summary>
@@ -45,6 +42,11 @@ public class CoinPanelController : MonoBehaviour
         _coinCountText.text = _coinCount.ToString();
     }
 
+    /// <summary>
+    /// 코인과 텍스트 애니메이션
+    /// </summary>
+    /// <param name="isAdd">코인 충전, 차감 수</param>
+    /// <param name="onComplete"></param>
     private void ChangeTextAnimation(bool isAdd, Action onComplete = null)
     {
         float duration = 0.2f;
@@ -90,29 +92,30 @@ public class CoinPanelController : MonoBehaviour
         {
             sequence.AppendCallback(() =>
             {
-                // 유저인포, 게임 매니저 작성 시 삭제
-                _coinCount += 100;
-                
-                // 코인을 구매했을 때 유저 정보의 코인 갯수 증가
-                // GameManager.Instance.coinCount += 100;
+                // 유저 데이터의 코인 수 변경
+                UserInformations.Instance.UpdateUserData(coinChanged: + 100);
                 
                 ChangeTextAnimation(true);
 
                 // 효과음 재생
-                // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-                // if (UserInformations.IsPlaySFX)
-                _audioSource.PlayOneShot(_coinAddAudioClip);
+                if (UserInformations.Instance.IsPlaySFX())
+                {
+                    _audioSource.PlayOneShot(_coinAddAudioClip);    
+                }
             });
             sequence.AppendInterval(0.5f);
         }
+        
+        InitCoinCount(UserInformations.Instance.GetCoin());
     }
 
     public void EmptyCoin()
     {
         // 효과음 재생
-        // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-        // if (UserInformations.IsPlaySFX)
-        _audioSource.PlayOneShot(_coinEmptyAudioClip);
+        if (UserInformations.Instance.IsPlaySFX())
+        {
+            _audioSource.PlayOneShot(_coinAddAudioClip);    
+        }
         
         GetComponent<RectTransform>().DOPunchPosition(new Vector3(20f, 0f, 0f), 1f, 7);
     }
@@ -120,9 +123,10 @@ public class CoinPanelController : MonoBehaviour
     public void RemoveCoin(Action onComplete = null)
     {
         // 효과음 재생 
-        // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-        // if (UserInformations.IsPlaySFX) 
-        _audioSource.PlayOneShot(_coinRemoveAudioClip);
+        if (UserInformations.Instance.IsPlaySFX())
+        {
+            _audioSource.PlayOneShot(_coinAddAudioClip);    
+        }
         
         // 코인 사라지는 연출
         _coinRemoveImageObject.SetActive(true);
@@ -146,15 +150,15 @@ public class CoinPanelController : MonoBehaviour
         {
             _coinRemoveImageObject.GetComponent<RectTransform>().anchoredPosition = new Vector2(-50, 0);
             
-            // 유저인포, 게임 매니저 작성 시 삭제
-            _coinCount -= 100;
+            // 유저 데이터의 코인 수 차감
+            UserInformations.Instance.UpdateUserData(coinChanged: - 100);
             
-            // 코인을 구매했을 때 유저 정보의 코인 갯수 감소
-            // GameManager.Instance.coinCount -= 100;
         });
         coinSequence.Append(DOTween.Sequence().Join(_coinRemoveImageObject.GetComponent<Image>()
                 .DOFade(1f, 0.3f)
                 .SetEase(Ease.InQuad))
             .JoinCallback(() => ChangeTextAnimation(false, onComplete)));
+        
+        InitCoinCount(UserInformations.Instance.GetCoin());
     }
 }

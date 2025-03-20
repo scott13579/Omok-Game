@@ -6,9 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="0f8a2ee1-31d6-453b-9784-20fcb7bb30db" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.OmokGame/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Common/CoinPanelCotroller.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Common/CoinPanelCotroller.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Common/SigninPanelController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Common/SigninPanelController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/01.Scripts/Common/UserInformations.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/01.Scripts/Common/UserInformations.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/03.Prefabs/Signin Panel.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/03.Prefabs/Signin Panel.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test.unity" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test.unity.meta" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -140,6 +142,7 @@
       <workItem from="1742287223512" duration="1028000" />
       <workItem from="1742356716956" duration="13857000" />
       <workItem from="1742430002639" duration="3562000" />
+      <workItem from="1742451106484" duration="1257000" />
     </task>
     <servers />
   </component>

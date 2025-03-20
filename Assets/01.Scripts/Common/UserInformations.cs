@@ -33,6 +33,28 @@ public class UserInformations : Singleton<UserInformations>
     public bool IsPlaySFX() => _currentUserData.isPlaySFX;
     public string GetUserId() => _currentUserId;
 
+    public void UpdateUserData(int coinChanged = 0, int scoreChanged = 0, int tierChanged = 0)
+    {
+        if (string.IsNullOrEmpty(_currentUserId)) return;
+        
+        _currentUserData.coin += coinChanged;
+        _currentUserData.score += scoreChanged;
+        _currentUserData.tier += tierChanged;
+        
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
+        PlayerPrefs.Save();
+    }
+
+    public void UpdateUserSettingsData(bool isPlayBGM, bool isPlaySFX)
+    {
+        _currentUserData.isPlayBGM = isPlayBGM;
+        _currentUserData.isPlaySFX = isPlaySFX;
+        
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
+        PlayerPrefs.Save();
+    }
+    
+    
     // 로그아웃 시 초기화(게임 종료)
     public void Clear()
     {

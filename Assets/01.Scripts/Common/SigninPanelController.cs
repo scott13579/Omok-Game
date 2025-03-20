@@ -14,9 +14,6 @@ public class SigninPanelController : MonoBehaviour
     
     [SerializeField] private GameObject signupPanel;
     [SerializeField] private GameObject checkSignPanel;
-    
-    private string _currentUserId;
-    private UserData _currnetUserData;
 
     public void OnClickGoToSignupPanel()
     {
@@ -49,6 +46,8 @@ public class SigninPanelController : MonoBehaviour
             UserInformations.Instance.InitalizeUser(id, storedData);
             
             ShowCheckPanel("로그인에 성공했습니다.");
+
+            Debug.Log($"현재 유저 : {UserInformations.Instance.GetUserId()}, \n 현재 코인 : {storedData.coin}");
             
             // 메인 패널로 이동
         }

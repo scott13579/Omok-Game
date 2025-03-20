@@ -1464,6 +1464,7 @@ MonoBehaviour:
   signupButton: {fileID: 8442894808202036660}
   signupPanel: {fileID: 7228720502030400600, guid: 86cca605f22a28f43ae6b01e412ee893, type: 3}
   checkSignPanel: {fileID: 6955356370869702618, guid: fa6e792c70c706749936d5f841783bac, type: 3}
+  coinsPanel: {fileID: 6393364768682447213, guid: 218a8946c0c034a4b953e468c4be1fd7, type: 3}
 --- !u!1 &7753747588154470814
 GameObject:
   m_ObjectHideFlags: 0
