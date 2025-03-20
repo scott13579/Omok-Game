@@ -33,6 +33,12 @@ public class UserInformations : Singleton<UserInformations>
     public bool IsPlaySFX() => _currentUserData.isPlaySFX;
     public string GetUserId() => _currentUserId;
 
+    /// <summary>
+    /// 유저 데이터 업데이트
+    /// </summary>
+    /// <param name="coinChanged">코인 정보</param>
+    /// <param name="scoreChanged">점수 정보</param>
+    /// <param name="tierChanged">급수 정보</param>
     public void UpdateUserData(int coinChanged = 0, int scoreChanged = 0, int tierChanged = 0)
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
@@ -45,6 +51,11 @@ public class UserInformations : Singleton<UserInformations>
         PlayerPrefs.Save();
     }
 
+    /// <summary>
+    /// 세팅 변경
+    /// </summary>
+    /// <param name="isPlayBGM">배경음 설정</param>
+    /// <param name="isPlaySFX">효과음 설정</param>
     public void UpdateUserSettingsData(bool isPlayBGM, bool isPlaySFX)
     {
         _currentUserData.isPlayBGM = isPlayBGM;
