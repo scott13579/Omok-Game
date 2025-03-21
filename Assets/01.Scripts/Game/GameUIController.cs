@@ -15,10 +15,7 @@ public class GameUIController : MonoBehaviour
         TurnA,
         TurnB,
         
-        //틱택토는 게임오버밖에 없었지만 오목은 승무패를 모두 생각해야함.
-        GameOverAWin,
-        GameOverBWin,
-        GameOverDraw
+        GameOver
     }
     
     private const float DisableAlpha = 0.5f;
@@ -54,7 +51,7 @@ public class GameUIController : MonoBehaviour
                 break;
             //오목에서는 승 무 패 모두 생각해야함.
             //추가로 백돌 승과 같은 문구도 SetActive 추가필요? 혹은 다른 방식 생각 가능.
-            case GameUIMode.GameOverAWin:
+            case GameUIMode.GameOver:
                 canvasGroupA.gameObject.SetActive(false);
                 canvasGroupB.gameObject.SetActive(false);
                 gameOverButton.gameObject.SetActive(true);
@@ -63,24 +60,7 @@ public class GameUIController : MonoBehaviour
                 canvasGroupA.alpha = DisableAlpha;
                 canvasGroupB.alpha = DisableAlpha;
                 break;
-            case GameUIMode.GameOverBWin:
-                canvasGroupA.gameObject.SetActive(false);
-                canvasGroupB.gameObject.SetActive(false);
-                gameOverButton.gameObject.SetActive(true);
-                
-                
-                canvasGroupA.alpha = DisableAlpha;
-                canvasGroupB.alpha = DisableAlpha;
-                break;
-            case GameUIMode.GameOverDraw:
-                canvasGroupA.gameObject.SetActive(false);
-                canvasGroupB.gameObject.SetActive(false);
-                gameOverButton.gameObject.SetActive(true);
-                
-                
-                canvasGroupA.alpha = DisableAlpha;
-                canvasGroupB.alpha = DisableAlpha;
-                break;
+           
         }
     }
 
