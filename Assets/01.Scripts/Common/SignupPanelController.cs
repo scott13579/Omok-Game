@@ -72,6 +72,7 @@ public class SignupPanelController : MonoBehaviour
             coin = 500,
             score = 0,
             tier = 18,
+            gameCount = 0,
             isPlayBGM = true,
             isPlaySFX = true
         };

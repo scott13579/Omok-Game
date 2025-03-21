@@ -5,6 +5,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 [Serializable]
+public class ReplayData
+{
+    public int row;
+    public int col;
+    public GameManager.PlayerType playerType;
+}
+
+[Serializable]
 public class UserData
 {
     public string userPassword;
@@ -12,6 +20,7 @@ public class UserData
     public int coin;
     public int score;
     public int tier;
+    public int gameCount;
     public bool isPlayBGM;
     public bool isPlaySFX;
 }
