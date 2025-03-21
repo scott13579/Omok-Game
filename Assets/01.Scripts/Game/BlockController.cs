@@ -12,18 +12,16 @@ public class BlockController : MonoBehaviour
     private Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
 
-    // public delegate void OnBlockClicked(int row, int col);
-    // public OnBlockClicked OnBlockClickedDelegate;
+    public delegate void OnBlockClicked(int row, int col);
+    public OnBlockClicked OnBlockClickedDelegate;
 
-    // private Block.MarkerType[,] _board;
-
-    void Start()
-    {
-        GenerateBoard();
-    }
+    private Block.MarkerType[,] _board;
     
-    private void GenerateBoard()
+    public void GenerateBoard()
     {
+        // _board 초기화: boardSize x boardSize 크기로 생성 - 가변형으로 제작
+        _board = new Block.MarkerType[boardSize, boardSize];
+        
         // 블록 배열 초기화
         _blocks = new Block[boardSize, boardSize];
 
@@ -33,12 +31,12 @@ public class BlockController : MonoBehaviour
         Vector3 boardOrigin = boardBounds.min; // 블록을 좌하단부터 배치
 
         // 블록 생성 및 배치
-        for (int row = 0; row < boardSize; row++)
+        for (int r = 0; r < boardSize; r++)
         {
-            for (int col = 0; col < boardSize; col++)
+            for (int c = 0; c < boardSize; c++)
             {
                 // 블록의 위치 계산
-                Vector3 position = new Vector3(boardOrigin.x + cellSize * (col + 0.5f), boardOrigin.y + cellSize * (row + 0.5f), 0);
+                Vector3 position = new Vector3(boardOrigin.x + cellSize * (c + 0.5f), boardOrigin.y + cellSize * (r + 0.5f), 0);
                 // 블록 생성
                 GameObject blockObject = Instantiate(blockPrefab, position, Quaternion.identity, transform);
                 // 블록 크기 조정
@@ -46,27 +44,32 @@ public class BlockController : MonoBehaviour
                 // 블록 초기화
                 Block block = blockObject.GetComponent<Block>();
                 block.transform.localScale *= stoneScale; // 알 크기 조정
+                
+                // 각 블록에 좌표 할당 ( YSH 추가 부분)
+                block.row = r;
+                block.col = c;
+                
                 block._onBlockClicked += HandleBlockClick;
-                _blocks[row, col] = block;
+                _blocks[r, c] = block;
             }
         }
     }
 
-    // /// <summary>
-    // /// 특정 위치에 오목 알 놓기
-    // /// </summary>
-    // /// <param name="markerType">마커 타입</param>
-    // /// <param name="row">Row</param>
-    // /// <param name="col">Col</param>
-    // public void PlaceMarker(Block.MarkerType markerType, int row, int col)
-    // {
-    //     int index = row * boardSize + col;
-    //     if (index >= 0 && index < _blocks.Length)
-    //     {
-    //         _blocks[index].SetMarker(markerType);
-    //         _board[index, boardSize] = markerType;
-    //     }
-    // }
+    /// <summary>
+    /// 특정 위치에 오목 알 놓기
+    /// </summary>
+    /// <param name="markerType">마커 타입</param>
+    /// <param name="row">Row</param>
+    /// <param name="col">Col</param>
+    public void PlaceMarker(Block.MarkerType markerType, int row, int col)
+    {
+        // SetMarker실행 전 Board판 내에 유효한지 검사
+        if (row >= 0 && row < boardSize && col >= 0 && col < boardSize)
+        {
+            _blocks[row, col].SetMarker(markerType);
+            _board[row, col] = markerType;
+        }
+    }
 
    /// <summary>
    /// 블록 클릭했을 때 호출
@@ -81,6 +84,9 @@ public class BlockController : MonoBehaviour
         // 현재 차례의 마커 설정
         var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
         block.SetMarker(markerType);
+        
+        // BlockController의 내부 row, col이 아니라, 클릭한 블록의 좌표 사용
+        OnBlockClickedDelegate?.Invoke(block.row, block.col);
 
         // 차례 전환
         _isBlackTurn = !_isBlackTurn;

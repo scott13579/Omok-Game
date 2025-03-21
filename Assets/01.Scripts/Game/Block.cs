@@ -12,15 +12,17 @@ public class Block : MonoBehaviour
     
     // private SpriteRenderer markerSpriteRenderer;
     
-    private SpriteRenderer _spriteRenderer;
+   private SpriteRenderer _spriteRenderer;
     public enum MarkerType { None, Black, White }
     private MarkerType _currentMarker = MarkerType.None;
     
     public delegate void OnBlockClicked(Block block);
     public event OnBlockClicked _onBlockClicked;
 
-    private int _blockIndex;
-
+    // 각 블록의 좌표를 저장하는 필드 추가
+    public int row;
+    public int col;
+    
     private void Start()
     {
         _spriteRenderer = GetComponent<SpriteRenderer>();
@@ -75,7 +77,7 @@ public class Block : MonoBehaviour
     /// <summary>
     /// 블록 투명도 설정
     /// </summary>
-    /// <param name="alpha"></param>
+    /// <param name="alpha">Alpha Channel of Color</param>
     private void SetTransparency(float alpha)
     {
         Color color = _spriteRenderer.color;
@@ -83,3 +85,4 @@ public class Block : MonoBehaviour
         _spriteRenderer.color = color;
     }
 }
+
