@@ -396,11 +396,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 274898542}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a410922ee5da54842bcf0ef5c63de5b8, type: 3}
+  m_Script: {fileID: 11500000, guid: f42ecd2238b6f99479e766210d3312e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  userInformations: {fileID: 0}
-  bgmClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
 --- !u!4 &274898544
 Transform:
   m_ObjectHideFlags: 0
@@ -1010,12 +1008,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 628738817}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b185963d400f7da4bab35c540cb08d04, type: 3}
+  m_Script: {fileID: 11500000, guid: 31728ec6b0ec6e64480b739184b9cd55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  blockPrefab: {fileID: 6424814856589779089, guid: 98976891e1cfd734ab1bf84153a63c0e, type: 3}
-  boardSprite: {fileID: 628738820}
-  boardSize: 15
 --- !u!4 &628738819
 Transform:
   m_ObjectHideFlags: 0
