@@ -509,7 +509,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bgmClip: {fileID: 0}
+  userInformations: {fileID: 0}
+  bgmClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
 --- !u!1 &476495509
 GameObject:
   m_ObjectHideFlags: 0
@@ -610,10 +611,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 63835183}
     m_Modifications:
+    - target: {fileID: 438074466609253169, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 00f4de09d4aae734bbd424ab19a9facc, type: 3}
     - target: {fileID: 735942916638442424, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: cf90d222d09e33544aefe05c3d4ef6fa, type: 3}
+    - target: {fileID: 3042385745754365348, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 00f4de09d4aae734bbd424ab19a9facc, type: 3}
     - target: {fileID: 3247489694431731160, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -710,9 +719,21 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: OnClickSwitchBGM
       objectReference: {fileID: 0}
+    - target: {fileID: 5063630001799154034, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: ec3a68238274b8443b25ed65db74fa18, type: 3}
     - target: {fileID: 6481753794387167168, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
       propertyPath: m_Name
       value: Settings Panel_syr
+      objectReference: {fileID: 0}
+    - target: {fileID: 7450533845399302148, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: ec3a68238274b8443b25ed65db74fa18, type: 3}
+    - target: {fileID: 7450533845399302148, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
+      propertyPath: m_Enabled
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 3599187643265693949, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
@@ -762,8 +783,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31728ec6b0ec6e64480b739184b9cd55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  blockPrefab: {fileID: 0}
-  boardSprite: {fileID: 0}
+  blockPrefab: {fileID: 6424814856589779089, guid: b80de6d9817866847b1ece32279df7a1, type: 3}
+  boardSprite: {fileID: 628738820}
   boardSize: 15
 --- !u!4 &628738819
 Transform:

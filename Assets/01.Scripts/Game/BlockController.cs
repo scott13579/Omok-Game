@@ -25,10 +25,10 @@ public class BlockController : MonoBehaviour
         // 블록 배열 초기화
         _blocks = new Block[boardSize, boardSize];
 
-        // 오목판의 스프라이트 크기 계산
+        // 오목판의 이미지 크기 계산
         Bounds boardBounds = boardSprite.bounds;
         float cellSize = boardBounds.size.x / boardSize; // 한 블록의 크기 (오목판 너비를 기준으로 계산)
-        Vector3 boardOrigin = boardBounds.min; // 블록을 좌하단부터 배치
+        Vector3 boardOrigin = boardBounds.min;
 
         // 블록 생성 및 배치
         for (int r = 0; r < boardSize; r++)
