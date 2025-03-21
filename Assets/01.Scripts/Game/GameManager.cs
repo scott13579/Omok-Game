@@ -427,7 +427,7 @@ public class GameManager : Singleton<GameManager>
     private void EndGame(GameResult gameResult)
     {
         _blockController.OnBlockClickedDelegate = null;
-        _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOverAWin);
+        //_gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOverAWin);
 
         switch (gameResult)
         {

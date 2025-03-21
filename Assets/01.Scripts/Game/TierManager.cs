@@ -23,7 +23,7 @@ public class TierManager : MonoBehaviour
     private void Awake()
     {
         // 최초 로그인 시 점수, User.Pre 의 점수로 할당
-        InitializeTier(-2,2);
+        InitializeTier(UserInformations.Instance.GetScore(), UserInformations.Instance.GetTier());
     }
 
     private void Start()
@@ -81,9 +81,8 @@ public class TierManager : MonoBehaviour
                 break;
         }
         
-        // 유저 정보에 현재 점수와 티어 전달, User.Pre 의 점수로 변경 예정
-        // GameManager.Instance.userScore = _currentScore;
-        // GameManager.Instance.userTier = _currentTier;
+        // 유저 정보에 현재 점수와 티어 전달
+        UserInformations.Instance.UpdateUserData(scoreChanged:_currentScore, tierChanged:_currentTier);
         
         _gameResultPanelController.ShowGameResult(gameResultType, _currentScore, _currentTier, GetPromotionPoints(_currentTier));
     }

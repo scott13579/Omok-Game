@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 public class UserData
 {
     public string userPassword;
+    public string userNickname;
     public int coin;
     public int score;
     public int tier;
@@ -31,6 +32,7 @@ public class UserInformations : Singleton<UserInformations>
     public int GetTier() => _currentUserData.tier;
     public bool IsPlayBGM() => _currentUserData.isPlayBGM;
     public bool IsPlaySFX() => _currentUserData.isPlaySFX;
+    public string GetUserName() => _currentUserData.userNickname;
     public string GetUserId() => _currentUserId;
 
     /// <summary>
@@ -64,7 +66,6 @@ public class UserInformations : Singleton<UserInformations>
         PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
-    
     
     // 로그아웃 시 초기화(게임 종료)
     public void Clear()
