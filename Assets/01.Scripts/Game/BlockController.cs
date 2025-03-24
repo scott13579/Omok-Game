@@ -1,14 +1,14 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
     [SerializeField] private GameObject blockPrefab;
-    [SerializeField] private SpriteRenderer boardSprite;
+    // SpriteRenderer 대신 Image 사용
+    [SerializeField] private Image boardImage;  
     [SerializeField] private int boardSize = 15; // 오목판 크기
 
-    private float stoneScale = 1.5f; // 오목 알 크기
+    private float stoneScale = 1f; // 오목 알 크기
     private Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
 
@@ -19,33 +19,47 @@ public class BlockController : MonoBehaviour
     
     public void GenerateBoard()
     {
-        // _board 초기화: boardSize x boardSize 크기로 생성 - 가변형으로 제작
+        // _board 초기화
         _board = new Block.MarkerType[boardSize, boardSize];
-        
-        // 블록 배열 초기화
         _blocks = new Block[boardSize, boardSize];
 
-        // 오목판의 이미지 크기 계산
-        Bounds boardBounds = boardSprite.bounds;
-        float cellSize = boardBounds.size.x / boardSize; // 한 블록의 크기 (오목판 너비를 기준으로 계산)
-        Vector3 boardOrigin = boardBounds.min;
+        // boardImage의 RectTransform에서 보드의 사각 영역을 가져옵니다.
+        Rect boardRect = boardImage.rectTransform.rect;
+        // 셀의 크기는 보드의 너비를 boardSize로 나눈 값
+        float cellSize = boardRect.width / boardSize;
+        // 보드 좌측 하단 위치 (local space)
+        Vector2 boardOrigin = new Vector2(boardRect.xMin, boardRect.yMin);
 
-        // 블록 생성 및 배치
+        // 각 셀(블록) 생성
         for (int r = 0; r < boardSize; r++)
         {
             for (int c = 0; c < boardSize; c++)
             {
-                // 블록의 위치 계산
-                Vector3 position = new Vector3(boardOrigin.x + cellSize * (c + 0.5f), boardOrigin.y + cellSize * (r + 0.5f), 0);
-                // 블록 생성
-                GameObject blockObject = Instantiate(blockPrefab, position, Quaternion.identity, transform);
-                // 블록 크기 조정
-                blockObject.transform.localScale = Vector3.one * cellSize;
-                // 블록 초기화
-                Block block = blockObject.GetComponent<Block>();
-                block.transform.localScale *= stoneScale; // 알 크기 조정
+                // 해당 셀의 local position 계산 (보드의 좌측 하단을 기준)
+                Vector3 localPos = new Vector3(boardOrigin.x + cellSize * (c + 0.5f), boardOrigin.y + cellSize * (r + 0.5f), 0);
+                // local position을 world position으로 변환 (boardImage의 RectTransform을 기준으로)
+                Vector3 worldPos = boardImage.rectTransform.TransformPoint(localPos);
+
+                // blockPrefab을 boardImage의 자식으로 생성
+                GameObject blockObject = Instantiate(blockPrefab, worldPos, Quaternion.identity, boardImage.transform);
                 
-                // 각 블록에 좌표 할당 ( YSH 추가 부분)
+                // UI 요소라면 RectTransform을 사용하여 크기를 조정
+                RectTransform rt = blockObject.GetComponent<RectTransform>();
+                if(rt != null)
+                {
+                    rt.sizeDelta = new Vector2(cellSize, cellSize);
+                }
+                else
+                {
+                    // 만약 RectTransform이 없으면 기존처럼 transform.scale을 사용할 수 있습니다.
+                    blockObject.transform.localScale = Vector3.one * cellSize;
+                }
+
+                // 돌(알) 크기 조정을 위해 stoneScale 적용
+                Block block = blockObject.GetComponent<Block>();
+                block.transform.localScale *= stoneScale;
+                
+                // 각 블록에 좌표 할당
                 block.row = r;
                 block.col = c;
                 
@@ -58,12 +72,8 @@ public class BlockController : MonoBehaviour
     /// <summary>
     /// 특정 위치에 오목 알 놓기
     /// </summary>
-    /// <param name="markerType">마커 타입</param>
-    /// <param name="row">Row</param>
-    /// <param name="col">Col</param>
     public void PlaceMarker(Block.MarkerType markerType, int row, int col)
     {
-        // SetMarker실행 전 Board판 내에 유효한지 검사
         if (row >= 0 && row < boardSize && col >= 0 && col < boardSize)
         {
             _blocks[row, col].SetMarker(markerType);
@@ -71,24 +81,17 @@ public class BlockController : MonoBehaviour
         }
     }
 
-   /// <summary>
-   /// 블록 클릭했을 때 호출
-   /// </summary>
-   /// <param name="block"></param>
+    /// <summary>
+    /// 블록 클릭 시 호출되는 메서드
+    /// </summary>
     private void HandleBlockClick(Block block)
     {
-        // 이미 마커가 있는 경우 클릭 무시
         if (block.GetMarkerType() != Block.MarkerType.None)
             return;
 
-        // 현재 차례의 마커 설정
         var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
         block.SetMarker(markerType);
-        
-        // BlockController의 내부 row, col이 아니라, 클릭한 블록의 좌표 사용
         OnBlockClickedDelegate?.Invoke(block.row, block.col);
-
-        // 차례 전환
         _isBlackTurn = !_isBlackTurn;
     }
 }
