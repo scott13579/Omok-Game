@@ -98,11 +98,9 @@ public class CoinPanelController : MonoBehaviour
         {
             sequence.AppendCallback(() =>
             {
-                // 유저인포, 게임 매니저 작성 시 삭제
-                _coinCount += 100;
-                
                 // 코인을 구매했을 때 유저 정보의 코인 갯수 증가
                 // GameManager.Instance.coinCount += 100;
+                UserInformations.Instance.UpdateUserData(coinChanged: 100);
                 
                 ChangeTextAnimation(true);
 
