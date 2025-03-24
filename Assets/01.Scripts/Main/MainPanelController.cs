@@ -34,9 +34,11 @@ public class MainPanelController : MonoBehaviour
 
         if (currentCoin >= 100)
         {
-            UserInformations.Instance.UpdateUserData(coinChanged: -100);
-            Debug.Log("코인 100 차감");
-            GameManager.Instance.ChangeToGameScene(GameManager.GameType.SinglePlayer);
+            FindObjectOfType<CoinPanelController>().RemoveCoin(() =>
+            {
+                Debug.Log("코인 차감 애니메이션 완료, 게임 시작!");
+                GameManager.Instance.ChangeToGameScene(GameManager.GameType.SinglePlayer);
+            });
         }
         else
         {

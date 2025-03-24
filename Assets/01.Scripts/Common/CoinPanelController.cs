@@ -126,9 +126,10 @@ public class CoinPanelController : MonoBehaviour
     public void RemoveCoin(Action onComplete = null)
     {
         // 효과음 재생 
-        // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-        // if (UserInformations.IsPlaySFX) 
-        _audioSource.PlayOneShot(_coinRemoveAudioClip);
+        if (UserInformations.Instance.IsPlaySFX())
+        {
+            _audioSource.PlayOneShot(_coinAddAudioClip);    
+        }
         
         // 코인 사라지는 연출
         _coinRemoveImageObject.SetActive(true);
@@ -152,15 +153,15 @@ public class CoinPanelController : MonoBehaviour
         {
             _coinRemoveImageObject.GetComponent<RectTransform>().anchoredPosition = new Vector2(-50, 0);
             
-            // 유저인포, 게임 매니저 작성 시 삭제
-            _coinCount -= 100;
+            // 유저 데이터의 코인 수 차감
+            UserInformations.Instance.UpdateUserData(coinChanged: - 100);
             
-            // 코인을 구매했을 때 유저 정보의 코인 갯수 감소
-            // GameManager.Instance.coinCount -= 100;
         });
         coinSequence.Append(DOTween.Sequence().Join(_coinRemoveImageObject.GetComponent<Image>()
                 .DOFade(1f, 0.3f)
                 .SetEase(Ease.InQuad))
             .JoinCallback(() => ChangeTextAnimation(false, onComplete)));
+        
+        InitCoinCount(UserInformations.Instance.GetCoin());
     }
 }
