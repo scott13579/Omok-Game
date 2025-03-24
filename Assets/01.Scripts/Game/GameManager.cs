@@ -167,15 +167,15 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            // case TurnType.PlayerB:
-            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     // AI 턴에는 사용자 입력 비활성화
-            //     _blockController.OnBlockClickedDelegate = null;
-            //     // 약간의 지연 후 AI 이동 실행
-            //     Invoke("AIMove", 0.5f);
-            //     break;
+             case TurnType.PlayerB:
+                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+                 // AI 턴에는 사용자 입력 비활성화
+                 _blockController.OnBlockClickedDelegate = null;
+                 // 약간의 지연 후 AI 이동 실행
+                 Invoke("AIMove", 0.5f);
+                 break;
             
-            case TurnType.PlayerB:
+            /*case TurnType.PlayerB:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
                 _blockController.OnBlockClickedDelegate = (row, col) =>
                 {
@@ -192,7 +192,7 @@ public class GameManager : Singleton<GameManager>
                         }
                     }
                 };
-                break;
+                break;*/
         }
     }
 
@@ -202,26 +202,26 @@ public class GameManager : Singleton<GameManager>
     /// </summary>
     private void AIMove()
     {
-        // var result = MinimaxAIController.GetBestMove(_board);
-        // if (result.HasValue)
-        // {
-        //     if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
-        //     {
-        //         var gameResult = CheckGameResult();
-        //         if (gameResult == GameResult.None)
-        //         {
-        //             SetTurn(TurnType.PlayerA);
-        //         }
-        //         else
-        //         {
-        //             EndGame(gameResult);
-        //         }
-        //     }
-        // }
-        // else
-        // {
-        //     EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
-        // }
+         var result = MinimaxAIController.GetBestMove(_board);
+         if (result.HasValue)
+         {
+             if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
+             {
+                 var gameResult = CheckGameResult();
+                 if (gameResult == GameResult.None)
+                 {
+                     SetTurn(TurnType.PlayerA);
+                 }
+                 else
+                 {
+                     EndGame(gameResult);
+                 }
+             }
+         }
+         else
+         {
+             EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
+         }
     }
 
     /// <summary>

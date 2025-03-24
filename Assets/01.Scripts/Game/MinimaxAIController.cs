@@ -32,7 +32,7 @@ public static class MinimaxAIController
     {
         int rows = board.GetLength(0), cols = board.GetLength(1);
         var candidates = new HashSet<(int row, int col)>();
-        int radius = 4;  // 탐색 반경
+        int radius = 3;  // 탐색 반경
 
         for (int r = 0; r < rows; r++)
         {
