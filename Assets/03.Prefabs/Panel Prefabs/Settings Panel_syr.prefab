@@ -489,6 +489,7 @@ GameObject:
   - component: {fileID: 7317350703631881369}
   - component: {fileID: 2990483132307699083}
   - component: {fileID: 812697257781381279}
+  - component: {fileID: 3296583503593539430}
   m_Layer: 5
   m_Name: Settings Panel_syr
   m_TagString: Untagged
@@ -663,6 +664,19 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &3296583503593539430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6481753794387167168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bgmClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
 --- !u!1 &6513910789646274744
 GameObject:
   m_ObjectHideFlags: 0
@@ -930,7 +944,7 @@ GameObject:
   - component: {fileID: 7450533845399302148}
   - component: {fileID: 4598231397628681634}
   - component: {fileID: 2460488200756574352}
-  - component: {fileID: 3564095801178189570}
+  - component: {fileID: 5655933629488099618}
   m_Layer: 5
   m_Name: Switch
   m_TagString: Untagged
@@ -947,8 +961,8 @@ RectTransform:
   m_GameObject: {fileID: 8726425604491614240}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 5915647013287320950}
   m_Father: {fileID: 7366319710840947062}
@@ -1039,7 +1053,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7450533845399302148}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 5655933629488099618}
+        m_TargetAssemblyTypeName: SwitchController, Assembly-CSharp
+        m_MethodName: OnClickSwitchBGM
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!82 &2460488200756574352
 AudioSource:
   m_ObjectHideFlags: 0
@@ -1136,7 +1162,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &3564095801178189570
+--- !u!114 &5655933629488099618
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1145,10 +1171,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 8726425604491614240}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f8a4e010305d014b80daa0591ec5114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bgmClip: {fileID: 0}
+  audioManager: {fileID: 3296583503593539430}
+  handleImage: {fileID: 438074466609253169}
+  clickSound: {fileID: 0}
 --- !u!1 &9056688540367649864
 GameObject:
   m_ObjectHideFlags: 0
@@ -1162,7 +1190,7 @@ GameObject:
   - component: {fileID: 5063630001799154034}
   - component: {fileID: 3247489694431731160}
   - component: {fileID: 7561788439219468510}
-  - component: {fileID: 5320828381371856657}
+  - component: {fileID: 2090238239308090414}
   m_Layer: 5
   m_Name: Switch
   m_TagString: Untagged
@@ -1179,8 +1207,8 @@ RectTransform:
   m_GameObject: {fileID: 9056688540367649864}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7535031491896428796}
   m_Father: {fileID: 6424271709215318339}
@@ -1271,7 +1299,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5063630001799154034}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2090238239308090414}
+        m_TargetAssemblyTypeName: SwitchController, Assembly-CSharp
+        m_MethodName: OnClickSwitchSFX
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!82 &7561788439219468510
 AudioSource:
   m_ObjectHideFlags: 0
@@ -1368,7 +1408,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &5320828381371856657
+--- !u!114 &2090238239308090414
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1377,10 +1417,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 9056688540367649864}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f8a4e010305d014b80daa0591ec5114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bgmClip: {fileID: 0}
+  audioManager: {fileID: 3296583503593539430}
+  handleImage: {fileID: 3042385745754365348}
+  clickSound: {fileID: 8300000, guid: 23ab272e3ba25450ea31f566494ac12b, type: 3}
 --- !u!1001 &4076019636030671894
 PrefabInstance:
   m_ObjectHideFlags: 0
