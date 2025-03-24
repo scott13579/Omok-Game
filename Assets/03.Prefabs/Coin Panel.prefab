@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: efb84de9e809d8c48aaa65c731433ffb, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b2955177848083b4ab841ba887d63826, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -220,8 +220,8 @@ GameObject:
   - component: {fileID: 791665732314036114}
   - component: {fileID: 1556361211563667041}
   - component: {fileID: 5448977156646865116}
-  - component: {fileID: 8940500131931808133}
   - component: {fileID: 8124001064681748559}
+  - component: {fileID: 4817151101623018554}
   m_Layer: 5
   m_Name: Coin Panel
   m_TagString: Untagged
@@ -288,23 +288,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &8940500131931808133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6393364768682447213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d42db110c3f9cdf448087d9384363598, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _coinRemoveImageObject: {fileID: 863410396094961437}
-  _coinCountText: {fileID: 7141596303349526255}
-  _coinRemoveAudioClip: {fileID: 8300000, guid: 82a8eef0a83444da6b372762f5175236, type: 3}
-  _coinAddAudioClip: {fileID: 8300000, guid: 23ab272e3ba25450ea31f566494ac12b, type: 3}
-  _coinEmptyAudioClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
 --- !u!82 &8124001064681748559
 AudioSource:
   m_ObjectHideFlags: 0
@@ -401,3 +384,20 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &4817151101623018554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6393364768682447213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51490dd58b59fc044b821fbb55901aae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _coinRemoveImageObject: {fileID: 863410396094961437}
+  _coinCountText: {fileID: 7141596303349526255}
+  _coinRemoveAudioClip: {fileID: 8300000, guid: 82a8eef0a83444da6b372762f5175236, type: 3}
+  _coinAddAudioClip: {fileID: 8300000, guid: 23ab272e3ba25450ea31f566494ac12b, type: 3}
+  _coinEmptyAudioClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
