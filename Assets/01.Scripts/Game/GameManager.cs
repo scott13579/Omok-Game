@@ -88,7 +88,7 @@ public class GameManager : Singleton<GameManager>
     {
         _gameType = gameType;
         //SceneManager.LoadScene("Game");
-        SceneManager.LoadScene("Game_KWS");
+        SceneManager.LoadScene("Game_syr2_block");
     }
 
     // MainScene으로 전환
@@ -452,7 +452,7 @@ public class GameManager : Singleton<GameManager>
     protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // OnSceneLoaded에 불려올 씬 이름이 일치해야 합니다.
-        if (scene.name == "Game")
+        if (scene.name == "Game_syr2_block")
         {
             _blockController = GameObject.FindObjectOfType<BlockController>();
             _gameUIController = GameObject.FindObjectOfType<GameUIController>();
@@ -470,7 +470,7 @@ public class GameManager : Singleton<GameManager>
 
             if (_gameUIController != null)
             {
-                _gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
+                _gameUIController.SetGameUIMode(GameUIController.GameUIMode.TurnA);
             }
             else
             {

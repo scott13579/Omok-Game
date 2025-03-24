@@ -1094,7 +1094,7 @@ MonoBehaviour:
   shopPanelPrefab: {fileID: 6522165851036481057, guid: 448501409365e7f4f80d2c38b610df6f, type: 3}
   settingsPanelPrefab: {fileID: 6481753794387167168, guid: 3abe47dbb7fc15d43ad3148dcb94444c, type: 3}
   signinPanelPrefab: {fileID: 5715032497901601245, guid: 214672d0bb44d9c438ba3d5546654b59, type: 3}
-  notEnoughCoinTextPrefab: {fileID: 0}
+  notEnoughCoinTextPrefab: {fileID: 1701304877284066310, guid: 023fd6c9fbee67e4bb0f86355f572c99, type: 3}
 --- !u!1 &1007101311
 GameObject:
   m_ObjectHideFlags: 0

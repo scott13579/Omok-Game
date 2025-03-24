@@ -7,7 +7,7 @@ public class GameUIController : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroupA;
     [SerializeField] private CanvasGroup canvasGroupB;
-    [SerializeField] private Button gameOverButton;
+    [SerializeField] private CanvasGroup gameOverButton;
 
     public enum GameUIMode
     {
@@ -52,8 +52,8 @@ public class GameUIController : MonoBehaviour
             //오목에서는 승 무 패 모두 생각해야함.
             //추가로 백돌 승과 같은 문구도 SetActive 추가필요? 혹은 다른 방식 생각 가능.
             case GameUIMode.GameOver:
-                canvasGroupA.gameObject.SetActive(false);
-                canvasGroupB.gameObject.SetActive(false);
+                /*canvasGroupA.gameObject.SetActive(false);
+                canvasGroupB.gameObject.SetActive(false);*/
                 gameOverButton.gameObject.SetActive(true);
                 
                 
