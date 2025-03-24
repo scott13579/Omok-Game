@@ -16,31 +16,17 @@ public class TierManager : MonoBehaviour
     private readonly int[] _pointsToPromotes = { 3, 5, 10 };
 
     private GameResultPanelController _gameResultPanelController;
-    
-    // 게임 결과 종류
-    public enum GameResultType { Win, Lose, Draw }
-
-    private void Awake()
-    {
-        // 최초 로그인 시 점수, User.Pre 의 점수로 할당
-        InitializeTier(UserInformations.Instance.GetScore(), UserInformations.Instance.GetTier());
-    }
-
-    private void Start()
-    {
-        ShowGameOverScreen();
-    }
 
     /// <summary>
     /// BC에서 게임 종료 시 매개변수로 게임 결과 값을 받아 게임 종료 화면 생성
     /// </summary>
-    public void ShowGameOverScreen()
+    public void ShowGameOverScreen(GameManager.GameResult gameResult)
     {
         GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas);
         _gameResultPanelController = gameResultPanel.GetComponent<GameResultPanelController>();
         _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
         
-        UpdateTier(GameResultType.Lose);
+        UpdateTier(gameResult);
     }
 
     /// <summary>
@@ -58,25 +44,25 @@ public class TierManager : MonoBehaviour
     /// 게임에서 이기거나 지면 점수 변경 및 승급,강등 조건 체크
     /// </summary>
     /// <param name="gameResultType">게임 결과</param>
-    public void UpdateTier(GameResultType gameResultType)
+    public void UpdateTier(GameManager.GameResult gameResultType)
     {
         switch (gameResultType)
         {
-            case GameResultType.Win:
+            case GameManager.GameResult.Win:
                 
                 _currentScore += 1;
                 if (_currentScore >= 10) _currentScore = 10;
                 CheckPromotion(_currentScore);
                 
                 break;
-            case GameResultType.Lose:
+            case GameManager.GameResult.Lose:
                 
                 _currentScore -= 1;
                 if (_currentScore <= -3) _currentScore = -3;
                 CheckDemotion(_currentScore);
                 
                 break;
-            case GameResultType.Draw:
+            case GameManager.GameResult.Draw:
                 break;
         }
         

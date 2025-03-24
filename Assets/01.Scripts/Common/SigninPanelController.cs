@@ -51,9 +51,6 @@ public class SigninPanelController : MonoBehaviour
             Debug.Log($"현재 유저 : {UserInformations.Instance.GetUserId()}, \n 현재 코인 : {storedData.coin}");
             
             // 메인 패널로 이동
-            UserInformations.Instance.StartNewGame();
-            var repalyPanelObj = Instantiate(replayPanel, transform.parent);
-            
         }
     }
     
