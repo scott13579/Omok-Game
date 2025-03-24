@@ -66,7 +66,7 @@ public class GameManager : Singleton<GameManager>
         /*
         if (_blockController != null)
         {
-            _blockController.GenerateBoard();
+            // _blockController.GenerateBoard();
         }
         else
         {
@@ -208,7 +208,7 @@ public class GameManager : Singleton<GameManager>
     /// </summary>
     private void AIMove()
     {
-         var result = MinimaxAIController.GetBestMove(_board,MinimaxAIController.DifficultyLevel.Hard);
+         var result = MinimaxAIController.GetBestMove(_board);
          if (result.HasValue)
          {
              if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
