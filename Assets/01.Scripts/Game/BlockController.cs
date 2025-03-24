@@ -9,7 +9,7 @@ public class BlockController : MonoBehaviour
     [SerializeField] private int boardSize = 15; // 오목판 크기
 
     private float stoneScale = 1f; // 오목 알 크기
-    private Block[,] _blocks; // 블록 배열
+    public Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
 
     public delegate void OnBlockClicked(int row, int col);
