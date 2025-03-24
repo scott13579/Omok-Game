@@ -64,7 +64,7 @@ public class GameManager : Singleton<GameManager>
 
         if (_blockController != null)
         {
-            _blockController.GenerateBoard();
+            // _blockController.GenerateBoard();
         }
         else
         {
