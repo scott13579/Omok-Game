@@ -1,0 +1,88 @@
+using System.Collections;
+using System.Collections.Generic;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+public class MainPanelController : MonoBehaviour
+{
+    [SerializeField] private Transform canvasTransform;
+
+    [SerializeField] private GameObject replayPanelPrefab;
+    [SerializeField] private GameObject rankingPanelPrefab;
+    [SerializeField] private GameObject shopPanelPrefab;
+    [SerializeField] private GameObject settingsPanelPrefab;
+    [SerializeField] private GameObject signinPanelPrefab;
+
+    [SerializeField] private GameObject notEnoughCoinTextPrefab;
+
+    private void Start()
+    {
+        if (string.IsNullOrEmpty(UserInformations.Instance.GetUserId()))
+        {
+            Instantiate(signinPanelPrefab, canvasTransform);
+        }
+        else
+        {
+            Debug.Log("자동 로그인된 유저: " + UserInformations.Instance.GetUserId());
+        }
+    }
+    
+    public void OnClickPlayButton()
+    {
+        int currentCoin = UserInformations.Instance.GetCoin();
+
+        if (currentCoin >= 100)
+        {
+            UserInformations.Instance.UpdateUserData(coinChanged: -100);
+            Debug.Log("코인 100 차감");
+            GameManager.Instance.ChangeToGameScene(GameManager.GameType.SinglePlayer);
+        }
+        else
+        {
+            Debug.Log("코인이 부족합니다");
+            ShowNotEnoughCoinMessage();
+        }
+    }
+    
+    private void ShowNotEnoughCoinMessage()
+    {
+        GameObject msgObj = Instantiate(notEnoughCoinTextPrefab, canvasTransform);
+        TMP_Text msgText = msgObj.GetComponent<TMP_Text>();
+        RectTransform rect = msgObj.GetComponent<RectTransform>();
+
+        // 초기 위치 설정 (원하는 위치로 조정 가능)
+        rect.anchoredPosition = new Vector2(0, 200); // 예: 화면 중앙 아래쪽
+        msgText.alpha = 0f;
+
+        // 애니메이션 시퀀스
+        Sequence seq = DOTween.Sequence();
+        seq.Append(msgText.DOFade(1f, 0.3f)) // 페이드 인
+            .Join(rect.DOAnchorPosY(rect.anchoredPosition.y + 50f, 0.5f)) // 위로 떠오름
+            .AppendInterval(1.0f)
+            .Append(msgText.DOFade(0f, 0.5f)) // 페이드 아웃
+            .OnComplete(() => Destroy(msgObj));
+    }
+    
+    #region Main Menu 버튼 클릭 함수
+
+    public void OnClickReplayButton()
+    {
+        Instantiate(replayPanelPrefab, canvasTransform);
+    }
+    public void OnClickShopButton()
+    {
+        Instantiate(shopPanelPrefab, canvasTransform);
+    }
+
+    public void OnClickRankingButton()
+    {
+        Instantiate(rankingPanelPrefab, canvasTransform);
+    }
+
+    public void OnClickSettingsButton()
+    {
+        Instantiate(settingsPanelPrefab, canvasTransform);
+    }
+    #endregion
+}

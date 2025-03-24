@@ -28,11 +28,25 @@ public class CoinPanelController : MonoBehaviour
 
     private void Start()
     {
+<<<<<<< Updated upstream:Assets/01.Scripts/Common/CoinPanelCotroller.cs
         // 유저인포, 게임 매니저 작성 시 삭제
         InitCoinCount(1000);
         
         // 유저 정보의 코인 갯수로 초기화
         // InitCoinCount(GameManager.Instance.coinCount);
+=======
+        // 현재 로그인된 유저가 있는지 확인
+        if (!string.IsNullOrEmpty(UserInformations.Instance.GetUserId()))
+        {
+            // 로그인된 유저라면 코인 값을 초기화해서 화면에 표시
+            InitCoinCount(UserInformations.Instance.GetCoin());
+        }
+        else
+        {
+            // 로그인되지 않은 상태라면 초기화 생략 + 경고 로그 출력
+            Debug.LogWarning("코인 초기화 실패: 로그인된 유저 정보가 없습니다.");
+        }
+>>>>>>> Stashed changes:Assets/01.Scripts/Common/CoinPanelController.cs
     }
 
     /// <summary>
