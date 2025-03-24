@@ -82,8 +82,7 @@ public class GameManager : Singleton<GameManager>
 
         _canvas = FindObjectOfType<Canvas>();
         
-        
-        
+        // 게임 시작 시 현재 판 수 증가
         _currentGameCount = UserInformations.Instance.StartNewGame();
         
         // 씬 로드 전 또는 Start에서 게임 시작

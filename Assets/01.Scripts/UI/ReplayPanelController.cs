@@ -9,6 +9,7 @@ public class ReplayPanelController : PanelController
     
     [SerializeField] private Transform contentTransform; // Scroll View의 Content
     [SerializeField] private GameObject replayItemPrefab; // 아이템 프리팹
+    [SerializeField] private ReplayManager replayManager; // 아이템 프리팹
     
     /// <summary>
     /// '뒤로가기' 버튼을 눌렀을 때 패널을 닫음.
@@ -20,10 +21,12 @@ public class ReplayPanelController : PanelController
 
     private void Start()
     {
-        for (int i = 1; i <= UserInformations.Instance.GetGameCount(); i++)
-        {
-            AddReplay(UserInformations.Instance.GetGameResult().ToString());
-        }
+       // 게임 수만큼 ReplayItem 생성
+       int gameCount = UserInformations.Instance.GetGameCount();
+       for (int i = 1; i < gameCount; i++)
+       {
+           
+       }
     }
 
     /// <summary>

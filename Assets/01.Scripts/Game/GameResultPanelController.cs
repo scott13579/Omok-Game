@@ -106,6 +106,6 @@ public class GameResultPanelController : MonoBehaviour
     // 메인 씬으로 변경
     public void OnClickConfirmButton()
     {
-        // SceneManager.LoadScene()
+        GameManager.Instance.ChangeToMainScene();
     }
 }

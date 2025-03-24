@@ -15,7 +15,7 @@ public class UserData
     public bool isPlayBGM;
     public bool isPlaySFX;
     public string gameRecordsJson; // 딕셔너리를 JSON으로 저장
-    [NonSerialized] // 직렬화 제외
+    [NonSerialized] 
     public Dictionary<int, List<MoveData>> gameRecords = new Dictionary<int, List<MoveData>>();
     [NonSerialized]
     public Dictionary<int, GameManager.GameResult> gameResults = new Dictionary<int, GameManager.GameResult>(); // 승패 저장
@@ -58,7 +58,6 @@ public class UserInformations : Singleton<UserInformations>
     public bool IsPlaySFX() => _currentUserData.isPlaySFX;
     public string GetUserName() => _currentUserData.userNickname;
     public string GetUserId() => _currentUserId;
-    public GameManager.GameResult GetGameResult() => _currentUserData.gameResults[GetGameCount()];
 
     /// <summary>
     /// 유저 데이터 업데이트
@@ -142,7 +141,19 @@ public class UserInformations : Singleton<UserInformations>
     /// <returns>플레이어의 수</returns>
     public List<MoveData> GetGameRecord(int gameCount)
     {
-        return _currentUserData.gameRecords.ContainsKey(gameCount) ? _currentUserData.gameRecords[gameCount] : null;
+        return _currentUserData.gameRecords.ContainsKey(gameCount) 
+            ? _currentUserData.gameRecords[gameCount] : null;
+    }
+
+    /// <summary>
+    /// 유저 정보에 저장되어 있는 Json을 딕셔너리로 변환
+    /// </summary>
+    /// <param name="gameCount">n번째 게임</param>
+    /// <returns>승패 결과</returns>
+    public GameManager.GameResult GetGameResult(int gameCount)
+    {
+        return _currentUserData.gameResults.ContainsKey(gameCount) 
+            ? _currentUserData.gameResults[gameCount] : GameManager.GameResult.None;
     }
 
     // 직렬화를 위한 래퍼 클래스
@@ -151,7 +162,8 @@ public class UserInformations : Singleton<UserInformations>
     {
         public List<GameRecordEntry> entries;
 
-        public GameRecordsWrapper(Dictionary<int, List<MoveData>> records, Dictionary<int, GameManager.GameResult> results)
+        public GameRecordsWrapper(Dictionary<int, List<MoveData>> records, 
+            Dictionary<int, GameManager.GameResult> results)
         {
             entries = new List<GameRecordEntry>();
             foreach (var kvp in records)
