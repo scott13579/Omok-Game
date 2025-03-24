@@ -52,8 +52,8 @@ public class GameManager : Singleton<GameManager>
 
     private void Awake()
     {
-        //base.Awake();
-        DontDestroyOnLoad(gameObject);
+        base.Awake();
+        //DontDestroyOnLoad(gameObject);
         _board = new PlayerType[boardSize, boardSize];
         _blockController = GameObject.FindObjectOfType<BlockController>();
         // Debug.Log("GameManager: Board initialized in Awake()");
