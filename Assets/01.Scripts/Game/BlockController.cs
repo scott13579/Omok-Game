@@ -11,6 +11,7 @@ public class BlockController : MonoBehaviour
     private float stoneScale = 1f; // 오목 알 크기
     public Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
+    public Block _currentSelectedBlock; // 현재 선택된 블록
 
     public delegate void OnBlockClicked(int row, int col);
     public OnBlockClicked OnBlockClickedDelegate;
@@ -86,12 +87,24 @@ public class BlockController : MonoBehaviour
     /// </summary>
     private void HandleBlockClick(Block block)
     {
+        // 이미 착수한 블록이면 리턴
         if (block.GetMarkerType() != Block.MarkerType.None)
             return;
 
-        var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
-        block.SetMarker(markerType);
-        OnBlockClickedDelegate?.Invoke(block.row, block.col);
-        _isBlackTurn = !_isBlackTurn;
+        // 이전에 선택한 블록 SelectorSprite 제거
+        if (_currentSelectedBlock != null)
+        {
+            _currentSelectedBlock.SetMarker(Block.MarkerType.None);
+        }
+        
+        // 현재 클릭한 블록 SelectorSprite 설정
+        block.SetMarker(Block.MarkerType.Selector);
+        // 현재 선택한 블록 업데이트
+        _currentSelectedBlock = block;
+        
+        // var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
+        // block.SetMarker(markerType);
+        // OnBlockClickedDelegate?.Invoke(block.row, block.col);
+        // _isBlackTurn = !_isBlackTurn;
     }
 }

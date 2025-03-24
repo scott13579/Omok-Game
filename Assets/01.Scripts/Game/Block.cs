@@ -11,7 +11,7 @@ public class Block : MonoBehaviour, IPointerClickHandler
     [SerializeField] private Sprite xMarkerSprite;
     
     private Image _image;
-    public enum MarkerType { None, Black, White }
+    public enum MarkerType { None, Black, White, Selector }
     private MarkerType _currentMarker = MarkerType.None;
     
     public delegate void OnBlockClicked(Block block);
@@ -42,6 +42,10 @@ public class Block : MonoBehaviour, IPointerClickHandler
                 break;
             case MarkerType.White:
                 _image.sprite = whiteStoneSprite;
+                SetTransparency(1.0f);
+                break;
+            case MarkerType.Selector:
+                _image.sprite = selectorSprite;
                 SetTransparency(1.0f);
                 break;
             case MarkerType.None:
