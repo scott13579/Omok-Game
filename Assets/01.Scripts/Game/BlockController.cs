@@ -8,6 +8,7 @@ public class BlockController : MonoBehaviour
     [SerializeField] private Image boardImage;  
     [SerializeField] private int boardSize = 15; // 오목판 크기
 
+    // private Button placeButton; // 착수버튼
     private float stoneScale = 1f; // 오목 알 크기
     public Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
@@ -106,5 +107,21 @@ public class BlockController : MonoBehaviour
         // block.SetMarker(markerType);
         // OnBlockClickedDelegate?.Invoke(block.row, block.col);
         // _isBlackTurn = !_isBlackTurn;
+    }
+
+    public void OnClickPlaceStone()
+    {
+        // 선택된 블록이 없으면 리턴
+        if(_currentSelectedBlock == null)
+            return;
+        
+        // 현재 차례의 MarkerType 설정
+        var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
+        // 선택된 블록에 Marker 설정
+        _currentSelectedBlock.SetMarker(markerType);
+
+        // 선택 초기화 후 턴 변경
+        _currentSelectedBlock = null;
+        _isBlackTurn = !_isBlackTurn;
     }
 }
