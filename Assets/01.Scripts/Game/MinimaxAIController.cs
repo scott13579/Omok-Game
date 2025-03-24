@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public static class MinimaxAIController
 {
@@ -10,17 +11,29 @@ public static class MinimaxAIController
     // 각 항목은 패턴 배열과 그에 해당하는 평가 가중치를 의미합니다.
     private static readonly Dictionary<string, (string[] Patterns, float Weight)> PatternData = new Dictionary<string, (string[], float)>
     {
-        { "OpenThree",    (new[] { "ooo" },                             3000) },
-        { "SplitThree",   (new[] { "oxoxo", "oxxoo", "ooxxo", "oxoo", "ooxo" }, 2000) },
-        { "SplitFour",    (new[] { "ooxoo", "oxooo", "oooxo" },           40000) }
+        // 흑돌 (o) 패턴
+        { "o_OpenFour",     (new[] { "xoooo", "oooox" },                        95000) },  // 즉시 승리 직전
+        { "o_ClosedFour",   (new[] { "-oooo", "oooo-" },                        9000) },   // 상대가 막아야 함
+        { "o_SplitFour",    (new[] { "ooxoo", "oxooo", "oooxo" },           93000) },  // SplitFour 가중치 대폭 상향
+        { "o_OpenThree",    (new[] { "xooox" },                                 3000) },
+        { "o_DangerousThree",(new[] { "x-oox", "xo-ox", "xxoox", "xoxox", "ooxox" },  4000) },
+        { "o_SplitThree",   (new[] { "oxoxo", "oxxoo", "ooxxo", "oxoo", "ooxo" },   500) }, // 가중치 낮게 유지
+
+
+        // 백돌 (-) 패턴 (AI 자신)
+        { "-_OpenFour",     (new[] { "x----x" },                         94000) }, // 즉시 승리 직전
+        { "-_ClosedFour",   (new[] { "---- ", " ----" },        92000) }, // 상대가 막아야함.
+        {"-_SplitFour",     (new [] {"--x--","-x---","---x-"},           91000) }, // SplitFour 가중치 대폭 상향
+        { "-_OpenThree",    (new[] { "x---x" },                            2000) },
+        { "-_DangerousThree",(new[] { "x--ox", "x-o-x", "xx--x", "x-xox", "--xox" },  2500) },
+        { "-_SplitThree",   (new[] { "-x-x-", "-xx--", "--xx-", "-x--", "--x-" },  400) }, // 가중치 낮게 유지
     };
 
-    // 추가 평가 가중치: 승리, 닫힌4, 상대 열린3 등
     private static readonly Dictionary<string, float> Weights = new Dictionary<string, float>
     {
-        { "Win", 100000 },
-        { "BlockedClosedFour", 50000 },
-        { "Opponent_OpenThree", 1000 }
+        { "Win", 100000 },       // 즉시 승리
+        { "DoubleThree_o", 90000}, // 4-3과 유사
+        {"DoubleThree_-", 89000 }  // 4-3과 유사
     };
     #region 후보 이동 및 착수 결정
 
@@ -28,11 +41,56 @@ public static class MinimaxAIController
     /// 보드에서 후보 이동(주변에 돌이 있는 빈 칸)을 생성합니다.
     /// </summary>
     private static IEnumerable<(int row, int col)> GetCandidateMoves(GameManager.PlayerType[,] board)
-    {
-        int rows = board.GetLength(0), cols = board.GetLength(1);
-        var candidates = new HashSet<(int row, int col)>();
-        int radius = 4;  // 탐색 반경
+{
+    int rows = board.GetLength(0), cols = board.GetLength(1);
+    var candidates = new HashSet<(int row, int col)>();
+    int radius;
 
+    // AI(백돌)의 첫 수인지 확인
+    bool isAIFirstMove = true;
+    int blackStoneRow = -1, blackStoneCol = -1; // 첫 번째 흑돌의 위치 저장
+    for (int r = 0; r < rows; r++)
+    {
+        for (int c = 0; c < cols; c++)
+        {
+            if (board[r, c] == GameManager.PlayerType.PlayerB) // 백돌이 이미 놓여 있으면 첫 수가 아님
+            {
+                isAIFirstMove = false;
+                break;
+            }
+            if (board[r, c] == GameManager.PlayerType.PlayerA) // 흑돌 위치 저장
+            {
+                blackStoneRow = r;
+                blackStoneCol = c;
+            }
+        }
+        if (!isAIFirstMove) break;
+    }
+
+    if (isAIFirstMove)
+    {
+        // AI의 첫 수일 경우: 첫 번째 흑돌 주변 2칸 이내를 후보로
+        radius = 2;
+        if (blackStoneRow != -1) // 흑돌 위치를 찾았을 때만
+        {
+            for (int dr = -radius; dr <= radius; dr++)
+            {
+                for (int dc = -radius; dc <= radius; dc++)
+                {
+                    int newRow = blackStoneRow + dr;
+                    int newCol = blackStoneCol + dc;
+                    if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols && board[newRow, newCol] == GameManager.PlayerType.None)
+                    {
+                        candidates.Add((newRow, newCol));
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        // AI의 첫 수가 아닐 경우: 기존 로직 (radius = 4)
+        radius = 4;
         for (int r = 0; r < rows; r++)
         {
             for (int c = 0; c < cols; c++)
@@ -44,9 +102,7 @@ public static class MinimaxAIController
                         for (int dc = -radius; dc <= radius; dc++)
                         {
                             int newRow = r + dr, newCol = c + dc;
-                            if (newRow >= 0 && newRow < rows &&
-                                newCol >= 0 && newCol < cols &&
-                                board[newRow, newCol] == GameManager.PlayerType.None)
+                            if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols && board[newRow, newCol] == GameManager.PlayerType.None)
                             {
                                 candidates.Add((newRow, newCol));
                             }
@@ -55,8 +111,12 @@ public static class MinimaxAIController
                 }
             }
         }
-        return candidates;
     }
+
+    // 후보 리스트를 무작위로 섞기 (Random Shuffle)
+    var shuffledCandidates = candidates.OrderBy(x => Guid.NewGuid()).ToList();
+    return shuffledCandidates;
+}
 
     /// <summary>
     /// 최적의 착수를 결정합니다.
