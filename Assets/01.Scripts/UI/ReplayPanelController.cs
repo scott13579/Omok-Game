@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -16,8 +17,15 @@ public class ReplayPanelController : PanelController
     {
         base.OnClickBackButton(); // 부모 클래스의 HidePanel() 호출하여 패널 비활성화
     }
-    
-    
+
+    private void Start()
+    {
+        for (int i = 1; i <= UserInformations.Instance.GetGameCount(); i++)
+        {
+            AddReplay(UserInformations.Instance.GetGameResult().ToString());
+        }
+    }
+
     /// <summary>
     /// 리플레이 데이터를 동적으로 추가하는 함수.
     /// </summary>

@@ -40,7 +40,6 @@ public class TierManager : MonoBehaviour
         _gameResultPanelController = gameResultPanel.GetComponent<GameResultPanelController>();
         _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
         
-        // 테스트용
         UpdateTier(GameResultType.Lose);
     }
 

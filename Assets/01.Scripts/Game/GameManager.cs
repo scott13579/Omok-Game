@@ -4,6 +4,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[Serializable]
+public class MoveData
+{
+    public GameManager.PlayerType playerType;
+    public int row;
+    public int col;
+}
+
 public class GameManager : Singleton<GameManager>
 {
     [HideInInspector] public int coinCount;
@@ -16,6 +24,8 @@ public class GameManager : Singleton<GameManager>
     private BlockController _blockController;
     private GameUIController _gameUIController;
     private Canvas _canvas;
+    
+    private int _currentGameCount;
 
     public enum PlayerType
     {
@@ -37,7 +47,7 @@ public class GameManager : Singleton<GameManager>
     }
 
     // 게임 결과 열거형
-    private enum GameResult
+    public enum GameResult
     {
         None,
         Win,
@@ -71,7 +81,11 @@ public class GameManager : Singleton<GameManager>
         }
 
         _canvas = FindObjectOfType<Canvas>();
-
+        
+        
+        
+        _currentGameCount = UserInformations.Instance.StartNewGame();
+        
         // 씬 로드 전 또는 Start에서 게임 시작
         if (_board != null && _blockController != null)
         {
@@ -102,7 +116,6 @@ public class GameManager : Singleton<GameManager>
                 .Show(message, onConfirmButtonClick);
         }
     }
-    
     
     private void StartGame()
     {
@@ -136,11 +149,22 @@ public class GameManager : Singleton<GameManager>
         _blockController.PlaceMarker(
             playerType == PlayerType.PlayerA ? Block.MarkerType.Black : Block.MarkerType.White,
             row, col);
-
+        
         Debug.Log($"[SetNewBoardValue] {playerType}가 {row}, {col} 위치에 착수했습니다.");
+        
+        // 턴마다 기록
+        RecordMove(row, col, playerType);
+
         return true;
     }
 
+    private void RecordMove(int row, int col, PlayerType playerType)
+    {
+        var move = new MoveData { row = row, col = col, playerType = playerType };
+        UserInformations.Instance.RecordMove(_currentGameCount, move);
+    }
+
+    
     /// <summary>
     /// 턴 전환 처리: PlayerA(User)와 PlayerB(AI)를 구분하여 처리
     /// </summary>
@@ -428,6 +452,8 @@ public class GameManager : Singleton<GameManager>
     {
         _blockController.OnBlockClickedDelegate = null;
         //_gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOverAWin);
+        
+        UserInformations.Instance.SaveUserData(_currentGameCount, gameResult);
 
         switch (gameResult)
         {
@@ -481,6 +507,4 @@ public class GameManager : Singleton<GameManager>
     // {
     //     //게임을 종료 시 현재 UserData를 UserInformation으로 전달할 코드 작성
     // }
-
-    
 }
