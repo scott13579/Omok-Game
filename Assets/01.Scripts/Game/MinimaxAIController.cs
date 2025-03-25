@@ -5,36 +5,102 @@ using System.Linq;
 public static class MinimaxAIController
 {
     // 최대 탐색 깊이 (미니맥스)
-    private static readonly int maxDepth = 4;
+    private static readonly int maxDepth = 5;
 
+    #region 패턴 및 가중치 데이터
     // 패턴 및 가중치 데이터 통합 관리
     // 각 항목은 패턴 배열과 그에 해당하는 평가 가중치를 의미합니다.
     private static readonly Dictionary<string, (string[] Patterns, float Weight)> PatternData = new Dictionary<string, (string[], float)>
-    {
-        // 흑돌 (o) 패턴
-        { "o_OpenFour",     (new[] { "xoooo", "oooox" },                        95000) },  // 즉시 승리 직전
-        { "o_ClosedFour",   (new[] { "-oooo", "oooo-" },                        9000) },   // 상대가 막아야 함
-        { "o_SplitFour",    (new[] { "ooxoo", "oxooo", "oooxo" },           93000) },  // SplitFour 가중치 대폭 상향
-        { "o_OpenThree",    (new[] { "xooox" },                                 3000) },
-        { "o_DangerousThree",(new[] { "x-oox", "xo-ox", "xxoox", "xoxox", "ooxox" },  4000) },
-        { "o_SplitThree",   (new[] { "oxoxo", "oxxoo", "ooxxo", "oxoo", "ooxo" },   500) }, // 가중치 낮게 유지
+{
+    // 흑돌 (o) 패턴 - 공격
+    { "o_Win",          (new[] { "ooooo" },                                         99999) },
+    { "o_OpenFour",     (new[] { "xoooo", "oooox" },                                 99000) },
+    { "o_ClosedFour",   (new[] { "-oooo", "oooo-" },                                 9000) },
+    { "o_SplitFour_1",  (new[] { "ooxoo", "oxooo", "oooxo" },                       93000) },
+    { "o_SplitFour_2",  (new[] { "o-o-ooo", "oo-o-oo", "ooo-o-o", "o-ooo-o" },        92000) },
+    { "o_DoubleThree",  (new[] { ".*xooox.*xooox.*" },                              90000) }, // Double Three
+    { "o_43",           (new[] { ".*xoooox.*x---x.*", ".*x---x.*xoooox.*",          // 4-3
+                               ".*oooo-.*x---x.*", ".*x---x.*oooo-.*"  },            89000) },
+    { "o_OpenThree_1",    (new[] { "xooox" },                                          3000) },
+    { "o_OpenThree_2",  (new [] {".*xxoooxx.*", ".*xoxooox.*", ".*xoooxox.*"},       2900) }, // 확장
+    { "o_DangerousThree_1",(new[] { "x-oox", "xo-ox", "xxoox", "xoxox", "ooxox" },     4000) },
+    { "o_DangerousThree_2",(new[] { "x-oo-x", "xo-o-x", "x-o-ox" },                    3500) },
+    { "o_DangerousThree_3",(new[] { "xx-ooxx", "x-oo-x"},                    3400) }, // 확장
+    { "o_SplitThree_1",   (new[] { "oxoxo", "oxxoo", "ooxxo", "oxoo", "ooxo" },        500) },
+    { "o_SplitThree_2",   (new[] { "o-x-o-o", "o-o-x-o","o-ox-oo","oo-xo-o" },        450) },
+    { "o_JumpThree_1",  (new[] { "o-oxoo", "oo-ox" },                                 2500) },
+    { "o_JumpThree_2",  (new[] { "o--oxoo", "oo--ox", "o-o-ox" },                     2000) },
+    { "o_Push",        (new[] { "xoooo-" },                                           98000) }, // 밀어넣기
 
+    // 백돌 (-) 패턴 (AI 자신) - 공격
+    { "-_Win",          (new[] { "-----" },                                         99999) },
+    { "-_OpenFour",     (new[] { "x----x" },                                         98000) },
+    { "-_ClosedFour",   (new[] { "---- ", " ----" },                                 92000) },
+    {"-_SplitFour_1",   (new [] {"--x--","-x---","---x-"},                           91000) },
+    { "-_SplitFour_2",  (new[] { "--x--", "---x-", "----x", },                       90000) },
+    { "-_DoubleThree",  (new[] { ".*x---x.*x---x.*" },                              89000) }, // Double Three
+    { "-_43",           (new[] { ".*x----x.*x---x.*", ".*x---x.*x----x.*",          // 4-3
+                               ".*-----.*x---x.*", ".*x---x.*-----.*"  },            88000) },
+    {"-_DoubleFour",    (new [] {".*x----x.*x----x.*" },                              97000) },
+    { "-_OpenThree_1",    (new[] { "x---x" },                                          2000) },
+    { "-_OpenThree_2",    (new[] { ".*xx---xx.*", ".*x-x--x.*", ".*x--x-x.*" },     1900) }, // 확장
+    { "-_DangerousThree_1",(new[] { "x--ox", "x-o-x", "xx--x", "x-xox", "--xox" },  2500) },
+    { "-_DangerousThree_2",(new[] { "x---x", "x--o-x", "x-o--x" },                    1800) },
+    {"-_DangerousThree_3", (new[] {"xx--oxx", "x--o-x"},                                        1700) }, // 확장
+    { "-_SplitThree_1",   (new[] { "-x-x-", "-xx--", "--xx-", "-x--", "--x-" },       400) },
+    { "-_SplitThree_2",   (new[] { "--x---", "---x--", "-x---x-", "-x--x-" },    350) },
+    { "-_JumpThree_1",  (new[] { "--x--", "---x-" },                                 1500) },
+    { "-_JumpThree_2",  (new[] { "---x--" , "-----x", "-x----"},                     1000) },
+    { "-_Push",        (new[] { "x---- " },                                           97000) }, // 밀어넣기
 
-        // 백돌 (-) 패턴 (AI 자신)
-        { "-_OpenFour",     (new[] { "x----x" },                         94000) }, // 즉시 승리 직전
-        { "-_ClosedFour",   (new[] { "---- ", " ----" },        92000) }, // 상대가 막아야함.
-        {"-_SplitFour",     (new [] {"--x--","-x---","---x-"},           91000) }, // SplitFour 가중치 대폭 상향
-        { "-_OpenThree",    (new[] { "x---x" },                            2000) },
-        { "-_DangerousThree",(new[] { "x--ox", "x-o-x", "xx--x", "x-xox", "--xox" },  2500) },
-        { "-_SplitThree",   (new[] { "-x-x-", "-xx--", "--xx-", "-x--", "--x-" },  400) }, // 가중치 낮게 유지
-    };
+     // 흑돌 (o) 패턴 - 수비
+    { "o_Defense_OpenFour",     (new[] { "xoooo", "oooox" },                         94500) },
+    { "o_Defense_ClosedFour",   (new[] { "-oooo", "oooo-" },                         91000) },
+    { "o_Defense_SplitFour_1",  (new[] { "ooxoo", "oxooo", "oooxo" },                92500) },
+    { "o_Defense_SplitFour_2",  (new[] { "o-o-ooo", "oo-o-oo", "ooo-o-o", "o-ooo-o" }, 89000) },
+   // { "o_Defense_DoubleThree",  (new[] { ".*xooox.*xooox.*" },                       89500) }, // 제거
+    //{ "o_Defense_43",           (new[] { ".*xoooox.*x---x.*", ".*x---x.*xoooox.*",          //상대 4-3 저지 -> 제거
+     //                                   ".*oooo-.*x---x.*", ".*x---x.*oooo-.*"  },          88500) },
+     { "o_Defense_OpenThree_1",    (new[] { "xooox" },                                  4000) },
+     { "o_Defense_OpenThree_2",    (new[] {".*xxoooxx.*", ".*xoxooox.*", ".*xoooxox.*"},    3900) }, // 확장
+     { "o_Defense_DangerousThree_1",(new[] { "x-oox", "xo-ox", "xxoox", "xoxox", "ooxox" }, 4300) },
+     { "o_Defense_DangerousThree_2",(new[] { "x-oo-x", "xo-o-x", "x-o-ox" },           3800) },
+     {"o_Defense_DangerousThree_3", (new[] { "xx-ooxx", "x-oo-x" },                               3700) }, // 확장
+    { "o_Defense_SplitThree_1",    (new[] { "oxoxo", "oxxoo", "ooxxo", "oxoo", "ooxo" }, 450) },
+    { "o_Defense_SplitThree_2",   (new[] { "o-x-o-o", "o-o-x-o","o-ox-oo","oo-xo-o" },        400) },
+    { "o_Defense_JumpThree_1",  (new[] { "o-oxoo", "oo-ox" },                          2400) },
+    { "o_Defense_JumpThree_2",  (new[] { "o--oxoo", "oo--ox", "o-o-ox" },             1900) },
+     { "o_Insert",        (new[] {"o-o"},                                           1000) },      // 끼워넣기 (수비)
+     {"o_Defense_Push",        (new[] { "xoooo-" },                                           93000) },
 
-    private static readonly Dictionary<string, float> Weights = new Dictionary<string, float>
-    {
-        { "Win", 100000 },       // 즉시 승리
-        { "DoubleThree_o", 90000}, // 4-3과 유사
-        {"DoubleThree_-", 89000 }  // 4-3과 유사
-    };
+     // 백돌 (-) 패턴 - 수비
+    { "-_Defense_OpenFour",     (new[] { "x----x" },                                 93500) },
+    { "-_Defense_ClosedFour",   (new[] { "---- ", " ----" },                         90500) },
+    {"-_Defense_SplitFour_1",   (new [] {"--x--","-x---","---x-"},                   90000) },
+    { "-_Defense_SplitFour_2",  (new[] { "--x--", "---x-", "----x", },             88000) },
+   // { "-_Defense_DoubleThree",  (new[] { ".*x---x.*x---x.*" },                       87500) }, // 제거
+   // { "-_Defense_43",           (new[] { ".*x----x.*x---x.*", ".*x---x.*x----x.*",            //4-3 저지 -> 제거
+    //                                   ".*-----.*x---x.*", ".*x---x.*-----.*"  },           87000) },
+    { "-_Defense_OpenThree_1",    (new[] { "x---x" },                                   4400) },
+    {"-_Defense_OpenThree_2",    (new[] { ".*xx---xx.*", ".*x-x--x.*", ".*x--x-x.*" },    4300) }, // 확장
+    { "-_Defense_DangerousThree_1",(new[] { "x--ox", "x-o-x", "xx--x", "x-xox", "--xox" }, 4200) },
+    { "-_Defense_DangerousThree_2",(new[] { "x---x", "x--o-x", "x-o--x" },             3700) },
+     {"-_Defense_DangerousThree_3", (new[] {"xx--oxx", "x--o-x"},                                       3600) }, // 확장
+    { "-_Defense_SplitThree_1",   (new[] { "-x-x-", "-xx--", "--xx-", "-x--", "--x-" }, 350) },
+     { "-_Defense_SplitThree_2",   (new[] { "--x---", "---x--", "-x---x-", "-x--x-" },    300) },
+     { "-_Defense_JumpThree_1",  (new[] { "--x--" , "---x-"},                          1400) },
+    { "-_Defense_JumpThree_2",  (new[] { "---x--" , "-----x", "-x----"},            900) },
+    { "-_Insert_1",        (new[] {"-o-"},                                           1000) },      // 끼워넣기 (수비)
+     { "-_Insert_2",        (new[] {"-o-o-"},                                           5000) },      // 끼워넣기 (수비)
+     {"-_Defense_Push",        (new[] { "x---- " },                                           92000) },
+};
+
+private static readonly Dictionary<string, float> Weights = new Dictionary<string, float> //얘는 굳이?
+{
+    { "Win", 100000 },
+};
+
+    #endregion
     #region 후보 이동 및 착수 결정
 
     /// <summary>
@@ -238,7 +304,7 @@ public static class MinimaxAIController
     }
 
 #endregion
-#region 승리 검사
+    #region 승리 검사
 
     /// <summary>
     /// 주어진 플레이어의 승리 여부를 검사합니다.
