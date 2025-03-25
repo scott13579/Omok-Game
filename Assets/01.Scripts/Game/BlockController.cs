@@ -3,6 +3,13 @@ using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
+    
+    /// <summary>
+    /// 1. xMarker 재확인
+    /// 2. 착수 버튼 구현 후 AI 턴에 AI 작동 확인
+    /// 2.5 게임매니저나 미니맥스에서 AI가 착수할 때 사용하는 메소드나 코드 확인
+    /// </summary>
+    
     [SerializeField] private GameObject blockPrefab;
     // SpriteRenderer 대신 Image 사용
     [SerializeField] private Image boardImage;  
@@ -102,11 +109,6 @@ public class BlockController : MonoBehaviour
         block.SetMarker(Block.MarkerType.Selector);
         // 현재 선택한 블록 업데이트
         _currentSelectedBlock = block;
-        
-        // var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
-        // block.SetMarker(markerType);
-        // OnBlockClickedDelegate?.Invoke(block.row, block.col);
-        // _isBlackTurn = !_isBlackTurn;
     }
 
     public void OnClickPlaceStone()
@@ -117,8 +119,15 @@ public class BlockController : MonoBehaviour
         
         // 현재 차례의 MarkerType 설정
         var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
-        // 선택된 블록에 Marker 설정
-        _currentSelectedBlock.SetMarker(markerType);
+        
+        int row = _currentSelectedBlock.row;
+        int col = _currentSelectedBlock.col;
+        
+        // 보드 상태 갱신
+        PlaceMarker(markerType, row, col);
+        OnBlockClickedDelegate?.Invoke(row, col);
+        
+        // _currentSelectedBlock.SetMarker(markerType);
 
         // 선택 초기화 후 턴 변경
         _currentSelectedBlock = null;
