@@ -100,7 +100,7 @@ public class CoinPanelController : MonoBehaviour
             {
                 // 코인을 구매했을 때 유저 정보의 코인 갯수 증가
                 // GameManager.Instance.coinCount += 100;
-                UserInformations.Instance.UpdateUserData(coinChanged: 100);
+                UserInformations.Instance.UpdateUserCoin(coinChanged: 100);
                 
                 ChangeTextAnimation(true);
 
@@ -154,7 +154,7 @@ public class CoinPanelController : MonoBehaviour
             _coinRemoveImageObject.GetComponent<RectTransform>().anchoredPosition = new Vector2(-50, 0);
             
             // 유저 데이터의 코인 수 차감
-            UserInformations.Instance.UpdateUserData(coinChanged: - 100);
+            UserInformations.Instance.UpdateUserCoin(coinChanged: -100);;
             
         });
         coinSequence.Append(DOTween.Sequence().Join(_coinRemoveImageObject.GetComponent<Image>()

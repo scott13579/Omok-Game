@@ -16,6 +16,7 @@ public class GameManager : Singleton<GameManager>
     private BlockController _blockController;
     private GameUIController _gameUIController;
     private Canvas _canvas;
+    private TierManager _tierManager;
 
     public enum PlayerType
     {
@@ -37,7 +38,7 @@ public class GameManager : Singleton<GameManager>
     }
 
     // 게임 결과 열거형
-    private enum GameResult
+    public enum GameResult
     {
         None,
         Win,
@@ -112,6 +113,7 @@ public class GameManager : Singleton<GameManager>
     
     private void StartGame()
     {
+        _tierManager = FindObjectOfType<TierManager>();
         // 보드 재초기화
         _board = new PlayerType[boardSize, boardSize];
         _blockController.GenerateBoard();
@@ -439,12 +441,15 @@ public class GameManager : Singleton<GameManager>
         {
             case GameResult.Win:
                 Debug.Log("PlayerA wins.");
+                _tierManager.ShowGameOverScreen(gameResult);
                 break;
             case GameResult.Lose:
                 Debug.Log("AI wins.");
+                _tierManager.ShowGameOverScreen(gameResult);
                 break;
             case GameResult.Draw:
                 Debug.Log("Game Draw.");
+                _tierManager.ShowGameOverScreen(gameResult);
                 break;
         }
     }

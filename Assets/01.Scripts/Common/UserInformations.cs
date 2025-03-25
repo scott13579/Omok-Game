@@ -38,17 +38,24 @@ public class UserInformations : Singleton<UserInformations>
     /// <summary>
     /// 유저 데이터 업데이트
     /// </summary>
-    /// <param name="coinChanged">코인 정보</param>
     /// <param name="scoreChanged">점수 정보</param>
     /// <param name="tierChanged">급수 정보</param>
-    public void UpdateUserData(int coinChanged = 0, int scoreChanged = 0, int tierChanged = 0)
+    /// <param name="coinChanged">코인 정보</param>
+    public void UpdateUserData(int scoreChanged, int tierChanged)
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
         
-        _currentUserData.coin += coinChanged;
-        _currentUserData.score += scoreChanged;
-        _currentUserData.tier += tierChanged;
+        _currentUserData.score = scoreChanged;
+        _currentUserData.tier = tierChanged;
         
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
+        PlayerPrefs.Save();
+    }
+
+    public void UpdateUserCoin(int coinChanged = 0)
+    {
+        if (string.IsNullOrEmpty(_currentUserId)) return;
+        _currentUserData.coin += coinChanged;
         PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
