@@ -5,8 +5,9 @@ using System.Linq;
 public static class MinimaxAIController
 {
     // 최대 탐색 깊이 (미니맥스)
-    private static readonly int maxDepth = 4;
+    private static readonly int maxDepth = 5;
 
+    #region 패턴 및 가중치 데이터
     // 패턴 및 가중치 데이터 통합 관리
     // 각 항목은 패턴 배열과 그에 해당하는 평가 가중치를 의미합니다.
     private static readonly Dictionary<string, (string[] Patterns, float Weight)> PatternData = new Dictionary<string, (string[], float)>
@@ -98,6 +99,8 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
 {
     { "Win", 100000 },
 };
+
+    #endregion
     #region 후보 이동 및 착수 결정
 
     /// <summary>
@@ -301,7 +304,7 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
     }
 
 #endregion
-#region 승리 검사
+    #region 승리 검사
 
     /// <summary>
     /// 주어진 플레이어의 승리 여부를 검사합니다.
