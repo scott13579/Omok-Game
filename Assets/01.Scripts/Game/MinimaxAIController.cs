@@ -5,7 +5,7 @@ using System.Linq;
 public static class MinimaxAIController
 {
     // 최대 탐색 깊이 (미니맥스)
-    private static readonly int maxDepth = 5;
+    private static readonly int maxDepth = 4;
 
     #region 패턴 및 가중치 데이터
     // 패턴 및 가중치 데이터 통합 관리
@@ -222,35 +222,60 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
     /// 승리 조건을 우선 체크하고, 그 외에는 등록된 패턴들을 검사합니다.
     /// </summary>
     private static float EvaluateMoveScore(GameManager.PlayerType[,] board, (int row, int col) move, GameManager.PlayerType player)
-    {
-        float score = 0;
-        board[move.row, move.col] = player; // 임시 배치
+{
+    float score = 0;
+    board[move.row, move.col] = player; // 가상으로 돌을 놓아 봅니다.
 
-        if (CheckGameWin(player, board))
+    HashSet<string> appliedPatterns = new HashSet<string>(); // 이미 적용된 패턴을 기록
+
+    foreach (var key in PatternData.Keys)
+    {
+         string playerPrefix = (player == GameManager.PlayerType.PlayerB) ? "-_" : "o_";
+        if (key.StartsWith(playerPrefix))
         {
-            score = Weights["Win"];
-        }
-        else
-        {
-            // 등록된 각 패턴에 대해 검사합니다.
-            foreach (var key in PatternData.Keys)
+            var patternInfo = PatternData[key];
+            if (CheckPatterns(board, move, player, patternInfo.Patterns, 3))
             {
-                var patternInfo = PatternData[key];
-                if (CheckPatterns(board, move, player, patternInfo.Patterns, 3))
+                // 이미 적용된 패턴인지 확인
+                bool isNewPattern = true;
+                foreach(string appliedPattern in appliedPatterns)
                 {
-                    score = Math.Max(score, patternInfo.Weight);
+                    if (appliedPattern.Contains("OpenFour") && key.Contains("OpenFour")) // OpenFour끼리는 중복 허용.
+                    {
+                         isNewPattern = true;
+                         break;
+                    }
+                    if (appliedPattern.Contains("Three") && key.Contains("Three")) // Three끼리는 중복 허용.
+                    {
+                         isNewPattern = true;
+                         break;
+                    }
+                    if (appliedPattern.Contains("Four") && key.Contains("Four")) // Four끼리는 중복 허용
+                    {
+                        isNewPattern = true;
+                        break;
+                    }
+                    if (appliedPattern.Substring(2) == key.Substring(2)) // "o_"나 "-_"를 제외한 패턴이 같으면, 중복.
+                    {
+                        isNewPattern = false;
+                        break;
+                    }
+
                 }
-                // 추가 조건: 상대의 경우 "OpenThree" 패턴과 닫힌4 위협을 함께 평가
-                else if (key == "OpenThree" && player == GameManager.PlayerType.PlayerA && HasClosedFourAt(board, move, player))
+
+                if (isNewPattern)
                 {
-                    score = Math.Max(score, Weights["BlockedClosedFour"]);
+                    score = Math.Max(score, patternInfo.Weight); // 더 높은 가중치 적용
+                     appliedPatterns.Add(key);
                 }
+
             }
         }
-
-        board[move.row, move.col] = GameManager.PlayerType.None; // 상태 복구
-        return score;
     }
+
+    board[move.row, move.col] = GameManager.PlayerType.None; // 가상으로 놓았던 돌을 제거
+    return score;
+}
 
     #endregion
     #region 패턴 검사 및 문자열 생성
@@ -471,8 +496,17 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
             return -10000 + depth;
         if (CheckGameWin(GameManager.PlayerType.PlayerB, board))
             return 10000 - depth;
+        // maxDepth에 도달하면, 추가 탐색 (QuickCheck) 수행
         if (depth >= maxDepth)
-            return EvaluateBoard_Final(board);
+        {
+            float quickCheckScore = QuickCheck(board, isMaximizing ? GameManager.PlayerType.PlayerB : GameManager.PlayerType.PlayerA);
+            if (quickCheckScore != 0)
+            {
+                return quickCheckScore; // 즉시 승리/패배 패턴 발견
+            }
+
+            return EvaluateBoard_Final(board); // 일반적인 평가
+        }
 
         float bestScore;
         if (isMaximizing)
@@ -498,6 +532,38 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
             }
         }
         return bestScore;
+    }
+    // QuickCheck 함수 (OpenFour, ClosedFour만 빠르게 검사)
+    private static float QuickCheck(GameManager.PlayerType[,] board, GameManager.PlayerType player)
+    {
+        string playerPrefix = (player == GameManager.PlayerType.PlayerB) ? "-_" : "o_";
+        foreach (var key in PatternData.Keys)
+        {
+            if (key.StartsWith(playerPrefix))  // 해당 플레이어의 패턴만
+            {
+                var patternInfo = PatternData[key];
+                if(key.Contains("OpenFour") || key.Contains("ClosedFour") || key.Contains("Win")) // OpenFour, ClosedFour, Win만 확인
+                {
+                    // 모든 빈칸에 대해
+                    for (int r = 0; r < board.GetLength(0); r++)
+                    {
+                        for (int c = 0; c < board.GetLength(1); c++)
+                        {
+                            if (board[r, c] == GameManager.PlayerType.None) // 빈칸이면
+                            {
+                                // 해당 위치에 돌을 놓았을 때 패턴이 생성되는지 확인
+                                if (CheckPatterns(board, (r, c), player, patternInfo.Patterns, 3))
+                                {
+                                    return patternInfo.Weight * (player == GameManager.PlayerType.PlayerB ? 1 : -1); // 즉시 점수 반환
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return 0; // 해당사항 없음
     }
 
     #endregion
