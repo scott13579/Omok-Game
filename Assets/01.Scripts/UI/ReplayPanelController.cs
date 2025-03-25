@@ -45,6 +45,5 @@ public class ReplayPanelController : PanelController
         GameObject newItem = Instantiate(replayItemPrefab, contentTransform);
         ReplayItem replayItem = newItem.GetComponent<ReplayItem>();
         replayItem.SetReplayData(gameCount, opponent, result);
-        replayItem.SetReplayManager(replayManager);
     }
 }

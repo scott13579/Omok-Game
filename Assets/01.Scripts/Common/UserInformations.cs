@@ -68,8 +68,8 @@ public class UserInformations : Singleton<UserInformations>
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
         
-        _currentUserData.score += scoreChanged;
-        _currentUserData.tier += tierChanged;
+        _currentUserData.score = scoreChanged;
+        _currentUserData.tier = tierChanged;
         
         PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
@@ -153,8 +153,7 @@ public class UserInformations : Singleton<UserInformations>
     /// <returns>플레이어의 수</returns>
     public List<MoveData> GetGameRecord(int gameCount)
     {
-        return _currentUserData.gameRecords.ContainsKey(gameCount) 
-            ? _currentUserData.gameRecords[gameCount] : null;
+        return _currentUserData.gameRecords.ContainsKey(gameCount) ? _currentUserData.gameRecords[gameCount] : null;
     }
 
     /// <summary>

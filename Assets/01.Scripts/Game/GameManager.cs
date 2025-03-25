@@ -85,9 +85,6 @@ public class GameManager : Singleton<GameManager>
         
         _canvas = FindObjectOfType<Canvas>();
         
-        // 게임 시작 시 현재 판 수 증가
-        _currentGameCount = UserInformations.Instance.StartNewGame();
-        
         // 씬 로드 전 또는 Start에서 게임 시작
         if (_board != null && _blockController != null)
         {
@@ -99,13 +96,13 @@ public class GameManager : Singleton<GameManager>
     public void ChangeToGameScene(GameType gameType)
     {
         _gameType = gameType;
-        SceneManager.LoadScene("Game");
+        SceneManager.LoadScene("Game_syr2_block");
     }
 
     // MainScene으로 전환
     public void ChangeToMainScene()
     {
-        SceneManager.LoadScene("Main");
+        SceneManager.LoadScene("Main_KWS");
     }
     
     // OpenConfirmPanel을 호출 - GameUIController 오류를 임시 차단을 위해 작성
@@ -122,6 +119,10 @@ public class GameManager : Singleton<GameManager>
     private void StartGame()
     {
         _tierManager = FindObjectOfType<TierManager>();
+        
+        // 게임 시작 시 현재 판 수 증가
+        _currentGameCount = UserInformations.Instance.StartNewGame();
+        
         // 보드 재초기화
         _board = new PlayerType[boardSize, boardSize];
         _blockController.GenerateBoard();
@@ -157,6 +158,7 @@ public class GameManager : Singleton<GameManager>
         
         // 턴마다 기록
         RecordMove(row, col, playerType);
+        Debug.Log($"착수 : {row}, {col}, {playerType}");
 
         return true;
     }
@@ -194,15 +196,15 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            // case TurnType.PlayerB:
-            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     // AI 턴에는 사용자 입력 비활성화
-            //     _blockController.OnBlockClickedDelegate = null;
-            //     // 약간의 지연 후 AI 이동 실행
-            //     Invoke("AIMove", 0.5f);
-            //     break;
-            
             case TurnType.PlayerB:
+                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+                // AI 턴에는 사용자 입력 비활성화
+                _blockController.OnBlockClickedDelegate = null;
+                // 약간의 지연 후 AI 이동 실행
+                Invoke("AIMove", 0.5f);
+                break;
+            
+            /*case TurnType.PlayerB:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
                 _blockController.OnBlockClickedDelegate = (row, col) =>
                 {
@@ -219,7 +221,7 @@ public class GameManager : Singleton<GameManager>
                         }
                     }
                 };
-                break;
+                break;*/
         }
     }
 
@@ -229,26 +231,26 @@ public class GameManager : Singleton<GameManager>
     /// </summary>
     private void AIMove()
     {
-        // var result = MinimaxAIController.GetBestMove(_board);
-        // if (result.HasValue)
-        // {
-        //     if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
-        //     {
-        //         var gameResult = CheckGameResult();
-        //         if (gameResult == GameResult.None)
-        //         {
-        //             SetTurn(TurnType.PlayerA);
-        //         }
-        //         else
-        //         {
-        //             EndGame(gameResult);
-        //         }
-        //     }
-        // }
-        // else
-        // {
-        //     EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
-        // }
+        var result = MinimaxAIController.GetBestMove(_board);
+        if (result.HasValue)
+        {
+            if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
+            {
+                var gameResult = CheckGameResult();
+                if (gameResult == GameResult.None)
+                {
+                    SetTurn(TurnType.PlayerA);
+                }
+                else
+                {
+                    EndGame(gameResult);
+                }
+            }
+        } 
+        else
+        {
+            EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
+        }
     }
 
     /// <summary>
@@ -457,6 +459,7 @@ public class GameManager : Singleton<GameManager>
         //_gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOverAWin);
         
         UserInformations.Instance.SaveUserData(_currentGameCount, gameResult);
+        Debug.Log($"게임 결과 : {gameResult}");
 
         switch (gameResult)
         {
