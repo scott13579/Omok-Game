@@ -537,24 +537,36 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
     private static float QuickCheck(GameManager.PlayerType[,] board, GameManager.PlayerType player)
     {
         string playerPrefix = (player == GameManager.PlayerType.PlayerB) ? "-_" : "o_";
+        float bestScore = 0; // 최고 점수 저장 (AI 턴이면 양수, 상대 턴이면 음수)
+        bool isMaximizing = (player == GameManager.PlayerType.PlayerB); // AI 턴인지 확인
+
         foreach (var key in PatternData.Keys)
         {
-            if (key.StartsWith(playerPrefix))  // 해당 플레이어의 패턴만
+            if (key.StartsWith(playerPrefix))
             {
                 var patternInfo = PatternData[key];
-                if(key.Contains("OpenFour") || key.Contains("ClosedFour") || key.Contains("Win")) // OpenFour, ClosedFour, Win만 확인
+
+                // OpenFour, ClosedFour, Win 패턴만 확인
+                if (key.Contains("OpenFour") || key.Contains("ClosedFour") || key.Contains("Win"))
                 {
-                    // 모든 빈칸에 대해
                     for (int r = 0; r < board.GetLength(0); r++)
                     {
                         for (int c = 0; c < board.GetLength(1); c++)
                         {
-                            if (board[r, c] == GameManager.PlayerType.None) // 빈칸이면
+                            if (board[r, c] == GameManager.PlayerType.None)
                             {
-                                // 해당 위치에 돌을 놓았을 때 패턴이 생성되는지 확인
                                 if (CheckPatterns(board, (r, c), player, patternInfo.Patterns, 3))
                                 {
-                                    return patternInfo.Weight * (player == GameManager.PlayerType.PlayerB ? 1 : -1); // 즉시 점수 반환
+                                    // 최고 점수 갱신
+                                    float currentScore = patternInfo.Weight * (isMaximizing ? 1 : -1);
+                                    if (isMaximizing)
+                                    {
+                                        bestScore = Math.Max(bestScore, currentScore);
+                                    }
+                                    else
+                                    {
+                                        bestScore = Math.Min(bestScore, currentScore);
+                                    }
                                 }
                             }
                         }
@@ -563,7 +575,7 @@ private static readonly Dictionary<string, float> Weights = new Dictionary<strin
             }
         }
 
-        return 0; // 해당사항 없음
+        return bestScore; // 최고 점수 반환
     }
 
     #endregion
