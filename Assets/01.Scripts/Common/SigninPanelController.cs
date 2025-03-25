@@ -49,7 +49,6 @@ public class SigninPanelController : MonoBehaviour
             ShowCheckPanel("로그인에 성공했습니다.");
 
             Debug.Log($"현재 유저 : {UserInformations.Instance.GetUserId()}, \n 현재 코인 : {storedData.coin}");
-            
         }
     }
     

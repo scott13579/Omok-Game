@@ -10,19 +10,24 @@ public class TierManager : MonoBehaviour
     private int _currentTier;
 
     [SerializeField] private GameObject gameResultPanelPrefab;
-    [SerializeField] private Transform canvas;
+    [SerializeField] private Canvas canvas;
     
     // 필요 승급 포인트
     private readonly int[] _pointsToPromotes = { 3, 5, 10 };
 
     private GameResultPanelController _gameResultPanelController;
 
+    private void Start()
+    {
+        InitializeTier(UserInformations.Instance.GetScore(), UserInformations.Instance.GetTier());
+    }
+
     /// <summary>
     /// BC에서 게임 종료 시 매개변수로 게임 결과 값을 받아 게임 종료 화면 생성
     /// </summary>
     public void ShowGameOverScreen(GameManager.GameResult gameResult)
     {
-        GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas);
+        GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas.transform);
         _gameResultPanelController = gameResultPanel.GetComponent<GameResultPanelController>();
         _gameResultPanelController.InitializePanel(_currentScore, _currentTier);
         

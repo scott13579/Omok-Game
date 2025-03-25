@@ -197,7 +197,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5644734889483905173}
   m_HandleRect: {fileID: 3677088321062410844}
   m_Direction: 2
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -551,6 +551,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   contentTransform: {fileID: 3891253126691280111}
   replayItemPrefab: {fileID: 4664047154638550903, guid: 8f29f6ca1bd5cec4690ab3981af0a779, type: 3}
+  replayManager: {fileID: 1288333920240845817, guid: 61f101dccaa2c6744a19853c1175fc6b, type: 3}
 --- !u!1 &6562780609430512063
 GameObject:
   m_ObjectHideFlags: 0
@@ -671,8 +672,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2463677800293281805}
   m_HandleRect: {fileID: 8365316864809349927}
   m_Direction: 0
-  m_Value: 1
-  m_Size: 0.9999998
+  m_Value: 0
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:

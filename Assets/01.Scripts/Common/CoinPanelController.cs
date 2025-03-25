@@ -93,7 +93,7 @@ public class CoinPanelController : MonoBehaviour
             sequence.AppendCallback(() =>
             {
                 // 유저 데이터의 코인 수 변경
-                UserInformations.Instance.UpdateUserData(coinChanged: + 100);
+                UserInformations.Instance.UpdateUserCoin(coinChanged: + 100);
                 
                 ChangeTextAnimation(true);
 
@@ -151,7 +151,7 @@ public class CoinPanelController : MonoBehaviour
             _coinRemoveImageObject.GetComponent<RectTransform>().anchoredPosition = new Vector2(-50, 0);
             
             // 유저 데이터의 코인 수 차감
-            UserInformations.Instance.UpdateUserData(coinChanged: - 100);
+            UserInformations.Instance.UpdateUserCoin(coinChanged: - 100);
             
         });
         coinSequence.Append(DOTween.Sequence().Join(_coinRemoveImageObject.GetComponent<Image>()

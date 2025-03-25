@@ -9,7 +9,7 @@ public class ReplayPanelController : PanelController
     
     [SerializeField] private Transform contentTransform; // Scroll View의 Content
     [SerializeField] private GameObject replayItemPrefab; // 아이템 프리팹
-    [SerializeField] private ReplayManager replayManager; // 아이템 프리팹
+    [SerializeField] private ReplayManager replayManager; // ReplayManager 참조
     
     /// <summary>
     /// '뒤로가기' 버튼을 눌렀을 때 패널을 닫음.
@@ -23,19 +23,28 @@ public class ReplayPanelController : PanelController
     {
        // 게임 수만큼 ReplayItem 생성
        int gameCount = UserInformations.Instance.GetGameCount();
-       for (int i = 1; i < gameCount; i++)
+       for (int i = 1; i <= gameCount; i++)
        {
-           
+           GameManager.GameResult result = UserInformations.Instance.GetGameResult(i);
+           string resultString = result switch
+           {
+               GameManager.GameResult.Win => "승리",
+               GameManager.GameResult.Lose => "패배",
+               GameManager.GameResult.Draw => "무승부",
+               _ => "미완료"
+           };
+           AddReplay(i, "vs CPU", resultString);
        }
     }
 
     /// <summary>
     /// 리플레이 데이터를 동적으로 추가하는 함수.
     /// </summary>
-    public void AddReplay(string result)
+    public void AddReplay(int gameCount, string opponent, string result)
     {
         GameObject newItem = Instantiate(replayItemPrefab, contentTransform);
         ReplayItem replayItem = newItem.GetComponent<ReplayItem>();
-        replayItem.SetReplayData("vs CPU", result);
+        replayItem.SetReplayData(gameCount, opponent, result);
+        replayItem.SetReplayManager(replayManager);
     }
 }
