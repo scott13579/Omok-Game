@@ -59,6 +59,7 @@ public class UserInformations : Singleton<UserInformations>
     public bool IsPlaySFX() => _currentUserData.isPlaySFX;
     public string GetUserName() => _currentUserData.userNickname;
     public string GetUserId() => _currentUserId;
+    public string GetUserProfileImageId() => _currentUserData.profileImageId;
 
     /// <summary>
     /// 유저 점수, 급수 업데이트
