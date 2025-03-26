@@ -15,6 +15,7 @@ public class UserData
     public bool isPlayBGM;
     public bool isPlaySFX;
     public string gameRecordsJson; // 딕셔너리를 JSON으로 저장
+    public string profileImageId;
     [NonSerialized] 
     public Dictionary<int, List<MoveData>> gameRecords = new Dictionary<int, List<MoveData>>();
     [NonSerialized]

@@ -10,14 +10,28 @@ public class SignupPanelController : MonoBehaviour
 {
     [SerializeField] private TMP_InputField idInputField;
     [SerializeField] private TMP_InputField passwordInputField;
-    [SerializeField] private TMP_InputField confirmPasswordInputField;
+    [SerializeField] private TMP_InputField confirmPasswordInputField;  
     [SerializeField] private TMP_InputField nickNameInputField;
+    
+    [SerializeField] private Image profileImage;
     
     [SerializeField] private Button profileImageButton;
     [SerializeField] private Button signupButton;
+    [SerializeField] private Button basicProfileSelectionButton;
+    [SerializeField] private Button firstProfileSelectionButton;
+    [SerializeField] private Button secprofileSelectionButton;
     
     [SerializeField] private GameObject checkSignPanel;
     [SerializeField] private GameObject signinPanel;
+    [SerializeField] private GameObject profileSelectionPanel;
+
+    private string[] _profileIds = { "profile-Image-Basic", "Profile-Image1", "Profile-Image2" };
+    private string _selectedProfileId  = "profile-Image-Basic";
+
+    private void Start()
+    {
+        profileSelectionPanel.SetActive(false);
+    }
 
     /// <summary>
     /// 회원가입 버튼을 눌렀을 때 동작
@@ -43,6 +57,12 @@ public class SignupPanelController : MonoBehaviour
                 passwordInputField.text = "";
                 confirmPasswordInputField.text = "";
             });
+            return;
+        }
+        // 이메일 형식 검증
+        else if (!IsValidEmail(id))
+        {
+            ShowCheckPanel("올바르지 않은 이메일 형식입니다.", () => { idInputField.text = ""; });
             return;
         }
         // 이미 있는 아이디인지 확인
@@ -73,7 +93,8 @@ public class SignupPanelController : MonoBehaviour
             score = 0,
             tier = 18,
             isPlayBGM = true,
-            isPlaySFX = true
+            isPlaySFX = true,
+            profileImageId = _selectedProfileId
         };
         
         PlayerPrefs.SetString(id, JsonUtility.ToJson(newUserData));
@@ -98,12 +119,28 @@ public class SignupPanelController : MonoBehaviour
         checkSignPanelController.SetUp(message, onConfirm);
     }
     
-    // 한글 완성 여부 체크
+    /// <summary>
+    /// 한글 완성 여부 체크
+    /// </summary>
+    /// <param name="text">닉네임</param>
+    /// <returns>완성된 한글인지 아닌지</returns>
     private bool IsValidHangul(string text)
     {
         // 완성된 한글(가-힣)과 영어, 숫자만 허용
         string pattern = @"^[가-힣a-zA-Z0-9]+$";
         return Regex.IsMatch(text, pattern);
+    }
+
+    /// <summary>
+    /// 아이디가 이메일 형식인지 체크
+    /// </summary>
+    /// <param name="email">Id</param>
+    /// <returns>이메일 형식인지 아닌지</returns>
+    private bool IsValidEmail(string email)
+    {
+        // 이메일 형식 체크
+        string pattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+        return Regex.IsMatch(email, pattern);
     }
 
     // 뒤로 가기 버튼
@@ -112,5 +149,26 @@ public class SignupPanelController : MonoBehaviour
         Instantiate(signinPanel, transform.parent);
         
         Destroy(this.gameObject);
+    }
+
+    public void OnClickProfileButton()
+    {
+        profileSelectionPanel.SetActive(true);
+    }
+    
+    public void SelectedProfile(int index)
+    {
+        _selectedProfileId = _profileIds[index];
+        UpdateProfileImage();
+        profileSelectionPanel.SetActive(false);
+    }
+
+    private void UpdateProfileImage()
+    {
+        Sprite sprite = Resources.Load<Sprite>($"Profiles/{_selectedProfileId}");
+        if (sprite != null)
+        {
+            profileImage.sprite = sprite;
+        }
     }
 }
