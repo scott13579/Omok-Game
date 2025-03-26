@@ -1,11 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ReplayManager : MonoBehaviour
 {
+    [SerializeField] private TMP_Text nicknameText;
+    [SerializeField] private TMP_Text tierText;
+    
     [SerializeField] private GameObject blockPrefab;
     // SpriteRenderer 대신 Image 사용
     [SerializeField] private Image boardImage;
@@ -18,6 +22,18 @@ public class ReplayManager : MonoBehaviour
     private List<MoveData> _currentMoves;
     private int _currentMoveIndex;
     private const int boardSize = 15;
+    
+    private void Start()
+    {
+        SetUserInfoUI();
+    }
+
+    private void SetUserInfoUI()
+    {
+        var user = UserInformations.Instance;
+        nicknameText.text = user.GetUserName();
+        tierText.text = $"Tier {user.GetTier()}";
+    }
     
     public void StartReplay(int gameCount)
     {
