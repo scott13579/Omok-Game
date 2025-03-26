@@ -125,7 +125,7 @@ public static class MinimaxAIController
 
         // --- 제한된 후보 수 탐색 (Limited Candidate Search) ---
         // 상위 N개의 후보 수만 깊은 탐색 대상으로 선정
-        int maxCandidatesToExploreDeeply = 5; // 깊게 탐색할 최대 후보 수 (조정 가능)
+        int maxCandidatesToExploreDeeply = 9; // 깊게 탐색할 최대 후보 수 (3, 6, 9로 난이도 조절 가능)
         var topCandidates = orderedCandidateMoves.Take(maxCandidatesToExploreDeeply).ToList();
         // ----------------------------------------------------
 
@@ -466,62 +466,3 @@ public static class MinimaxAIController
     }
     #endregion
 }
-
-/*
- 핵심 목표: AI는 특정 수를 두었을 때 예상되는 미래의 보드 상태가 자신에게 얼마나 유리한지를 하나의 숫자 값, 즉 '점수(Score)'로 표현하려고 합니다. 이 점수가 높을수록 AI에게 유리한 상태입니다. 그리고 이 점수를 계산하는 과정에서 '가중치(Weight)'가 사용됩니다.
-
-동작 과정 상세 설명:
-
-최종 결정 (GetBestMove 함수):
-
-AI가 둘 수 있는 후보 수들을 찾습니다 (GetCandidateMoves).
-각 후보 수를 두었을 때의 상태를 Minimax 알고리즘으로 탐색합니다 (DoMinimax).
-DoMinimax는 각 후보 수에 대한 최종 평가 **점수(Score)**를 반환합니다.
-GetBestMove는 이 **점수(Score)**가 가장 높은 후보 수를 최선의 수로 선택합니다. (이 과정에서 이동 순서 최적화를 위해 EvaluateBoard_Optimized를 이용한 빠른 평가 점수인 quickScore도 사용됩니다.)
-Minimax 탐색 (DoMinimax 함수):
-
-재귀적으로 수를 놓아보며 지정된 깊이(maxDepth)까지 탐색합니다.
-탐색이 끝나는 지점(리프 노드: 최대 깊이 도달, 게임 종료 등)에 도달하면, 해당 보드 상태의 **점수(Score)**를 평가하기 위해 EvaluateBoard_Optimized 함수를 호출합니다.
-AI 차례에서는 자식 노드들의 점수 중 가장 높은 점수를 선택하고, 상대방 차례에서는 가장 낮은 점수를 선택하여 부모 노드로 반환합니다. 이 과정을 통해 루트 노드(현재 상태)까지 점수가 전달됩니다.
-보드 상태 평가 (EvaluateBoard_Optimized 함수): 핵심!
-
-이 함수는 현재 보드 상태가 AI에게 얼마나 좋은지를 나타내는 **하나의 종합 점수(Score)**를 계산하는 역할을 합니다.
-이 종합 점수는 크게 두 가지 요소의 합으로 이루어집니다: patternScore와 positionalScore.
-a. 패턴 점수 (patternScore) 계산:
-보드의 모든 칸(r, c)과 모든 방향(dr, dc)(가로, 세로, 대각선 2개)을 검사합니다.
-각 칸, 각 방향에 대해 EvaluateLineSegment 함수를 호출하여 해당 라인(9칸)에서의 AI와 상대방의 최대 패턴 **점수(maxAiScore, maxOpponentScore)**를 얻습니다.
-얻어온 maxAiScore는 patternScore에 더합니다.
-얻어온 maxOpponentScore에는 **OPPONENT_SCORE_WEIGHT(가중치)**를 곱한 후 patternScore에서 <0xEB><0xBA><0x8D>니다. 즉, 상대방의 좋은 패턴은 AI 점수를 깎는데, 이때 OPPONENT_SCORE_WEIGHT(1.1f)만큼 더 큰 비중(가중치)을 두어 깎는 것입니다 (방어를 더 중요하게 생각).
-b. 위치 점수 (positionalScore) 계산 (초반 게임에만 적용):
-게임 초반(moveCount <= EARLY_GAME_MOVE_COUNT_THRESHOLD)일 때만 계산합니다.
-보드의 모든 칸(r, c)을 검사합니다.
-GetPositionalBonus 함수를 호출하여 해당 칸의 위치 **가중치(bonus: CENTER_BONUS 등)**를 얻습니다.
-만약 그 칸에 AI 돌이 있으면, positionalScore에 해당 bonus **(가중치)**를 더합니다.
-만약 상대방 돌이 있으면, positionalScore에서 bonus * OPPONENT_SCORE_WEIGHT **(가중치 * 가중치)**를 <0xEB><0xBA><0x8D>니다. (상대방이 좋은 위치를 차지한 것에 대한 페널티)
-c. 최종 점수 반환: 계산된 patternScore + positionalScore가 이 보드 상태의 최종 **점수(Score)**가 되어 DoMinimax로 반환됩니다.
-라인 평가 (EvaluateLineSegment 함수):
-
-주어진 칸과 방향으로 9칸 길이의 라인(segment)을 분석합니다.
-AI와 상대방 각각에 대해 라인 내에서 만들 수 있는 가장 좋은 패턴(연속 또는 떨어짐)을 찾습니다.
-a. 연속 패턴:
-연속된 돌의 개수(consecutiveCount)와 양쪽이 열렸는지(openEnds)를 파악합니다.
-ConsecutiveWeights 딕셔너리에서 (count, openEnds)에 해당하는 가중치(Weight) 값을 조회합니다. 이 값이 해당 패턴의 기본 점수가 됩니다. (예: (3, 2) 즉, 열린 3의 가중치는 5000)
-이 기본 점수(가중치)를 이용하여 해당 플레이어의 라인 내 최대 점수인 currentMaxScore를 갱신합니다.
-b. 떨어진 패턴:
-CheckGappedPatternsEndingAt 함수를 호출합니다.
-이 함수는 GetGappedScore를 호출하여, 특정 떨어진 패턴(예: 열린 점프 3)에 해당하는 미리 정의된 가중치(Weight)(예: JUMP_THREE_OPEN_SCORE = 4500)를 점수로써 얻어옵니다.
-이 점수(가중치) 역시 currentMaxScore 갱신에 사용됩니다.
-최종적으로 이 라인에서 AI와 상대방이 각각 얻을 수 있는 최대 **점수(maxAiScore, maxOpponentScore)**를 계산하여 EvaluateBoard_Optimized로 반환합니다.
-위치 보너스 (GetPositionalBonus 함수):
-
-칸의 위치가 중앙에서 얼마나 떨어져 있는지 계산합니다.
-미리 정의된 위치별 가중치(Weight) (CENTER_BONUS, NEAR_CENTER_BONUS_1 등) 중 하나를 반환합니다.
-요약:
-
-**가중치(Weight)**는 게임 규칙과 전략에 기반하여 "이런 패턴은 이 정도 중요하다", "이 위치는 이 정도 가치가 있다" 라고 미리 정해놓은 값 또는 비율입니다. (ConsecutiveWeights, CENTER_BONUS, OPPONENT_SCORE_WEIGHT 등)
-AI는 보드를 분석하면서 발견되는 여러 패턴이나 위치 정보에 해당하는 **가중치(Weight)**들을 가져옵니다.
-이 가중치들을 정해진 규칙(더하기, 빼기, 곱하기 등)에 따라 조합하고 계산하여 **종합적인 평가 값인 점수(Score)**를 만듭니다. (EvaluateBoard_Optimized의 반환 값)
-Minimax 알고리즘은 이 최종 **점수(Score)**를 비교하여 AI에게 가장 높은 점수를 가져다 줄 것으로 예상되는 수를 선택합니다.
-즉, 가중치는 점수를 계산하기 위한 재료이고, 점수는 그 재료들을 버무려 만든 **최종 요리(평가 결과)**라고 생각하시면 이해하기 쉬울 것입니다.
- 
- */
