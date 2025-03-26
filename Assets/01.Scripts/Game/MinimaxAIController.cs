@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// 실제 GameManager 클래스가 있는 네임스페이스를 사용해야 할 수 있습니다.
-// 예: using YourProjectName;
-
 /// <summary>
 /// Minimax 알고리즘과 알파-베타 가지치기를 사용하여 오목 AI의 최적 수를 계산하는 정적 클래스입니다.
 /// </summary>
@@ -125,7 +122,7 @@ public static class MinimaxAIController
 
         // --- 제한된 후보 수 탐색 (Limited Candidate Search) ---
         // 상위 N개의 후보 수만 깊은 탐색 대상으로 선정
-        int maxCandidatesToExploreDeeply = 9; // 깊게 탐색할 최대 후보 수 (3, 6, 9로 난이도 조절 가능)
+        int maxCandidatesToExploreDeeply = 3; // 깊게 탐색할 최대 후보 수 (3, 6, 9로 난이도 조절 가능)
         var topCandidates = orderedCandidateMoves.Take(maxCandidatesToExploreDeeply).ToList();
         // ----------------------------------------------------
 
