@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+
+
 [Serializable]
 public class MoveData
 {
@@ -11,9 +13,10 @@ public class MoveData
     public int row;
     public int col;
 }
-
 public class GameManager : Singleton<GameManager>
 {
+    #region Fields & Enums
+
     [HideInInspector] public int coinCount;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject confirmPanel;
@@ -25,208 +28,164 @@ public class GameManager : Singleton<GameManager>
     private GameUIController _gameUIController;
     private Canvas _canvas;
     private TierManager _tierManager;
-    
-    private int _currentGameCount;
+    private GoyaTimer _goyaTimer;
 
-    public enum PlayerType
-    {
-        None,
-        PlayerA,
-        PlayerB
-    }
-
-    public enum GameType
-    {
-        SinglePlayer
-    }
-
-    // 내부적으로 턴 관리를 위한 열거형
-    private enum TurnType
-    {
-        PlayerA,
-        PlayerB
-    }
-
-    // 게임 결과 열거형
-    public enum GameResult
-    {
-        None,
-        Win,
-        Lose,
-        Draw
-    }
+    public enum PlayerType { None, PlayerA, PlayerB }
+    public enum GameType { SinglePlayer }
+    private enum TurnType { PlayerA, PlayerB }
+    public enum GameResult { None, Win, Lose, Draw }
 
     private GameType _gameType;
     private PlayerType[,] _board;
-    private const int boardSize = 15; // 15x15 보드
-    private const int winCondition = 5; // 5목 승리 조건
+    private const int boardSize = 15;
+    private const int winCondition = 5;
+
+    private int _currentGameCount;
+    
+    #endregion
+
+    #region Unity Lifecycle
 
     private void Awake()
     {
+        base.Awake();
         _board = new PlayerType[boardSize, boardSize];
         _blockController = GameObject.FindObjectOfType<BlockController>();
         // Debug.Log("GameManager: Board initialized in Awake()");
         SceneManager.sceneLoaded += OnSceneLoaded;
-        
     }
 
     private void Start()
     {
         _board ??= new PlayerType[boardSize, boardSize];
-
-        /*
-        if (_blockController != null)
-        {
-            _blockController.GenerateBoard();
-        }
-        else
-        {
-            Debug.LogError("_blockController가 할당되지 않았습니다!");
-        }
-        */
-        
         _canvas = FindObjectOfType<Canvas>();
-        
-        // 씬 로드 전 또는 Start에서 게임 시작
+
         if (_board != null && _blockController != null)
         {
             StartGame();
         }
     }
 
-    // GameScene으로 전환
+    protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "Game_syr2_block")
+        {
+            _blockController = GameObject.FindObjectOfType<BlockController>();
+            _gameUIController = GameObject.FindObjectOfType<GameUIController>();
+
+            StartGame();
+            _blockController?.GenerateBoard();
+            _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
+            _gameUIController?.InitializeUserUI(); // 유저 UI 초기화
+        }
+        _canvas = GameObject.FindObjectOfType<Canvas>();
+    }
+
+    #endregion
+
+    #region Scene Management
+
     public void ChangeToGameScene(GameType gameType)
     {
         _gameType = gameType;
         SceneManager.LoadScene("Game_syr2_block");
     }
 
-    // MainScene으로 전환
     public void ChangeToMainScene()
     {
         SceneManager.LoadScene("Main_KWS");
     }
-    
-    // OpenConfirmPanel을 호출 - GameUIController 오류를 임시 차단을 위해 작성
+
     public void OpenConfirmPanel(string message, Action onConfirmButtonClick)
     {
         if (_canvas != null)
         {
-            var confirmPanelObject = Instantiate(confirmPanel, _canvas.transform);
-            confirmPanelObject.GetComponent<ConfirmPanelController>()
-                .Show(message, onConfirmButtonClick);
+            var panel = Instantiate(confirmPanel, _canvas.transform);
+            panel.GetComponent<ConfirmPanelController>().Show(message, onConfirmButtonClick);
         }
     }
-    
+
+    #endregion
+
+    #region Game Flow
+
     private void StartGame()
     {
+        _goyaTimer = FindObjectOfType<GoyaTimer>();
         _tierManager = FindObjectOfType<TierManager>();
-        
+
         // 게임 시작 시 현재 판 수 증가
         _currentGameCount = UserInformations.Instance.StartNewGame();
         
-        // 보드 재초기화
+        if (_goyaTimer != null)
+        {
+            _goyaTimer.OnTimeout += GoyaTimeout;
+            _goyaTimer.InitTimer();
+            _goyaTimer.StartTimer();
+        }
+
         _board = new PlayerType[boardSize, boardSize];
         _blockController.GenerateBoard();
-        // UI 초기화
         _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.Init);
-        // PlayerA(User)부터 시작
         SetTurn(TurnType.PlayerA);
     }
 
-    /// <summary>
-    /// 보드에 돌을 놓고, 성공 시 true 반환
-    /// </summary>
-    private bool SetNewBoardValue(PlayerType playerType, int row, int col)
+    private void GoyaTimeout()
     {
-        if (!IsValidPosition(row, col))
-        {
-            Debug.Log($"[SetNewBoardValue] 유효하지 않은 위치: {row}, {col}");
-            return false;
-        }
-
-        if (_board[row, col] != PlayerType.None)
-        {
-            Debug.Log($"[SetNewBoardValue] {row}, {col} 이미 놓여 있음.");
-            return false;
-        }
-
-        _board[row, col] = playerType;
-        _blockController.PlaceMarker(
-            playerType == PlayerType.PlayerA ? Block.MarkerType.Black : Block.MarkerType.White,
-            row, col);
-        
-        Debug.Log($"[SetNewBoardValue] {playerType}가 {row}, {col} 위치에 착수했습니다.");
-        
-        // 턴마다 기록
-        RecordMove(row, col, playerType);
-        Debug.Log($"착수 : {row}, {col}, {playerType}");
-
-        return true;
+        Debug.Log("[GoyaTimer] 시간 초과: 흑돌(PlayerA) 패배");
+        EndGame(GameResult.Lose);
     }
 
-    private void RecordMove(int row, int col, PlayerType playerType)
-    {
-        var move = new MoveData { row = row, col = col, playerType = playerType };
-        UserInformations.Instance.RecordMove(_currentGameCount, move);
-    }
-
-    
-    /// <summary>
-    /// 턴 전환 처리: PlayerA(User)와 PlayerB(AI)를 구분하여 처리
-    /// </summary>
     private void SetTurn(TurnType turnType)
     {
         switch (turnType)
         {
             case TurnType.PlayerA:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
+                _blockController.ClearForbiddenMarkers();
+                _blockController.ShowForbiddenMarkers((row, col) => IsForbiddenAtPosition(PlayerType.PlayerA, row, col));
                 _blockController.OnBlockClickedDelegate = (row, col) =>
                 {
                     if (SetNewBoardValue(PlayerType.PlayerA, row, col))
                     {
-                        var gameResult = CheckGameResult();
-                        if (gameResult == GameResult.None)
+                        var result = CheckGameResult();
+                        if (result == GameResult.None)
                         {
                             SetTurn(TurnType.PlayerB);
+                            _blockController.ClearForbiddenMarkers();
                         }
-                        else
-                        {
-                            EndGame(gameResult);
-                        }
+                        else EndGame(result);
                     }
                 };
                 break;
 
-            case TurnType.PlayerB:
-                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                // AI 턴에는 사용자 입력 비활성화
-                _blockController.OnBlockClickedDelegate = null;
-                // 약간의 지연 후 AI 이동 실행
-                Invoke("AIMove", 0.5f);
-                break;
-            
             // case TurnType.PlayerB:
             //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     _blockController.OnBlockClickedDelegate = (row, col) =>
-            //     {
-            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-            //         {
-            //             var gameResult = CheckGameResult();
-            //             if (gameResult == GameResult.None)
-            //             {
-            //                 SetTurn(TurnType.PlayerA);
-            //             }
-            //             else
-            //             {
-            //                 EndGame(gameResult);
-            //             }
-            //         }
-            //     };
+            //     // AI 턴에는 사용자 입력 비활성화
+            //     _blockController.OnBlockClickedDelegate = null;
+            //     // 약간의 지연 후 AI 이동 실행
+            //     Invoke("AIMove", 0.5f);
             //     break;
+            
+            case TurnType.PlayerB:
+                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+                _blockController.OnBlockClickedDelegate = (row, col) =>
+                {
+                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+                    {
+                        var result = CheckGameResult();
+                        if (result == GameResult.None)
+                        {
+                            SetTurn(TurnType.PlayerA);
+                        }
+                        else EndGame(result);
+                    }
+                };
+                break;
+
         }
     }
-
+    
     /// <summary>
     /// PlayerB(AI)의 이동: 최적의 수를 계산하여 돌을 놓고 결과를 처리
     /// (Activate if MiniMaxAIController has finished.)
@@ -248,221 +207,93 @@ public class GameManager : Singleton<GameManager>
                     EndGame(gameResult);
                 }
             }
-            else
-            {
-                EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
-            }
+        }
+        else
+        {
+            EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
         }
     }
 
-    /// <summary>
-    /// 승리, 패배, 무승부 여부를 결정
-    /// </summary>
-    private GameResult CheckGameResult()
+    private bool SetNewBoardValue(PlayerType playerType, int row, int col)
     {
-        if (CheckGameWin(PlayerType.PlayerA))
+        if (!IsValidPosition(row, col))
         {
-            return GameResult.Win;
+            Debug.Log($"[SetNewBoardValue] 유효하지 않은 위치: {row}, {col}");
+            return false;
         }
-
-        if (CheckGameWin(PlayerType.PlayerB))
+        if (_board[row, col] != PlayerType.None)
         {
-            return GameResult.Lose;
-        }
-
-        if (IsBoardFull())
-        {
-            return GameResult.Draw;
-        }
-
-        return GameResult.None;
-    }
-
-    /// <summary>
-    /// 보드가 전부 채워졌는지 검사
-    /// </summary>
-    private bool IsBoardFull()
-    {
-        for (int row = 0; row < boardSize; row++)
-        for (int col = 0; col < boardSize; col++)
-            if (_board[row, col] == PlayerType.None)
-                return false;
-        return true;
-    }
-
-    /// <summary>
-    /// 주어진 좌표가 보드 내 유효한지 검사
-    /// </summary>
-    private bool IsValidPosition(int row, int col)
-    {
-        return row >= 0 && row < boardSize && col >= 0 && col < boardSize;
-    }
-
-    /// <summary>
-    /// 오목 승리 및 금수(렌주룰) 체크  
-    /// PlayerA-User(흑, 금수 적용): 장목, 3-3, 4-4 금수 (현재 미구현) 
-    /// PlayerB-AI(백): 오목 승리만 검사 (렌주룰 미적용)
-    /// </summary>
-    private bool CheckGameWin(PlayerType playerType)
-    {
-        // 기본 승리 조건: 가로, 세로, 두 대각선에 대해 오목 확인
-        bool basicWin = false;
-
-        // 가로 검사
-        for (int row = 0; row < boardSize; row++)
-        {
-            for (int col = 0; col <= boardSize - winCondition; col++)
-            {
-                bool win = true;
-                for (int i = 0; i < winCondition; i++)
-                {
-                    if (_board[row, col + i] != playerType)
-                    {
-                        win = false;
-                        break;
-                    }
-                }
-
-                if (win)
-                {
-                    basicWin = true;
-                    break;
-                }
-            }
-
-            if (basicWin)
-            {
-                break;
-            }
-        }
-
-        // 세로 검사
-        if (!basicWin)
-        {
-            for (int col = 0; col < boardSize; col++)
-            {
-                for (int row = 0; row <= boardSize - winCondition; row++)
-                {
-                    bool win = true;
-                    for (int i = 0; i < winCondition; i++)
-                    {
-                        if (_board[row + i, col] != playerType)
-                        {
-                            win = false;
-                            break;
-                        }
-                    }
-
-                    if (win)
-                    {
-                        basicWin = true;
-                        break;
-                    }
-                }
-
-                if (basicWin)
-                {
-                    break;
-                }
-            }
-        }
-
-        // 우하단 대각선 검사
-        if (!basicWin)
-        {
-            for (int row = 0; row <= boardSize - winCondition; row++)
-            {
-                for (int col = 0; col <= boardSize - winCondition; col++)
-                {
-                    bool win = true;
-                    for (int i = 0; i < winCondition; i++)
-                    {
-                        if (_board[row + i, col + i] != playerType)
-                        {
-                            win = false;
-                            break;
-                        }
-                    }
-
-                    if (win)
-                    {
-                        basicWin = true;
-                        break;
-                    }
-                }
-
-                if (basicWin)
-                {
-                    break;
-                }
-            }
-        }
-
-        // 좌하단 대각선 검사
-        if (!basicWin)
-        {
-            for (int row = 0; row <= boardSize - winCondition; row++)
-            {
-                for (int col = winCondition - 1; col < boardSize; col++)
-                {
-                    bool win = true;
-                    for (int i = 0; i < winCondition; i++)
-                    {
-                        if (_board[row + i, col - i] != playerType)
-                        {
-                            win = false;
-                            break;
-                        }
-                    }
-
-                    if (win)
-                    {
-                        basicWin = true;
-                        break;
-                    }
-                }
-
-                if (basicWin)
-                {
-                    break;
-                }
-            }
-        }
-
-        // 기본 승리 조건이 만족되지 않으면 false
-        if (!basicWin)
-        {
+            Debug.Log($"[SetNewBoardValue] {row}, {col} 이미 놓여 있음.");
             return false;
         }
 
+        // 흑(플레이어A)은 금수 검사 (장목, 33금, 44금)
+        if (playerType == PlayerType.PlayerA)
+        {
+            _board[row, col] = playerType;
+            if (IsOverlineAtPosition(playerType, row, col))
+            {
+                Debug.Log($"[SetNewBoardValue] 장목 금수입니다. {row}, {col}");
+                _board[row, col] = PlayerType.None;
+                return false;
+            }
+            if (CheckDoubleThreeAccurate(playerType, row, col))
+            {
+                Debug.Log($"[SetNewBoardValue] 33금수입니다. {row}, {col}");
+                _board[row, col] = PlayerType.None;
+                return false;
+            }
+            if (CheckDoubleFourAccurate(playerType, row, col))
+            {
+                Debug.Log($"[SetNewBoardValue] 44금수입니다. {row}, {col}");
+                _board[row, col] = PlayerType.None;
+                return false;
+            }
+            _board[row, col] = PlayerType.None; // 임시 돌 제거
+        }
+
+        _board[row, col] = playerType;
+        _blockController.PlaceMarker(
+            playerType == PlayerType.PlayerA ? Block.MarkerType.Black : Block.MarkerType.White,
+            row, col);
+        Debug.Log($"[SetNewBoardValue] {playerType}가 {row}, {col}에 착수");
+        
+        // 턴마다 기록
+        RecordMove(row, col, playerType);
+
+        return true;
+    }
+    
+    private void RecordMove(int row, int col, PlayerType playerType)
+    {
+        var move = new MoveData { row = row, col = col, playerType = playerType };
+        UserInformations.Instance.RecordMove(_currentGameCount, move);
+    }
+
+    private GameResult CheckGameResult()
+    {
+        if (CheckGameWin(PlayerType.PlayerA)) return GameResult.Win;
+        if (CheckGameWin(PlayerType.PlayerB)) return GameResult.Lose;
+        if (IsBoardFull()) return GameResult.Draw;
+        return GameResult.None;
+    }
+
+    private bool IsBoardFull()
+    {
+        for (int row = 0; row < boardSize; row++)
+            for (int col = 0; col < boardSize; col++)
+                if (_board[row, col] == PlayerType.None)
+                    return false;
         return true;
     }
 
-    // 지정한 방향으로 연속된 돌의 개수를 센다. 렌주룰 적용 시에 확인
-    // private int CountConsecutive(PlayerType playerType, int row, int col, int dRow, int dCol)
-    // {
-    //     int count = 0;
-    //     while (IsValidPosition(row, col) && _board[row, col] == playerType)
-    //     {
-    //         count++;
-    //         row += dRow;
-    //         col += dCol;
-    //     }
-    //
-    //     return count;
-    // }
-
-    /// <summary>
-    /// 게임 오버 처리: UI 업데이트 및 사용자 입력 차단
-    /// </summary>
     private void EndGame(GameResult gameResult)
     {
         _blockController.OnBlockClickedDelegate = null;
-        //_gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOverAWin);
+        // _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.GameOver);
         
         UserInformations.Instance.SaveUserData(_currentGameCount, gameResult);
-        Debug.Log($"게임 결과 : {gameResult}");
-
+        
         switch (gameResult)
         {
             case GameResult.Win:
@@ -480,43 +311,351 @@ public class GameManager : Singleton<GameManager>
         }
     }
 
-    protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    #endregion
+
+    #region Board & Win/Forbidden Checks
+
+    private bool IsValidPosition(int row, int col)
     {
-        // OnSceneLoaded에 불려올 씬 이름이 일치해야 합니다.
-        if (scene.name == "Game_syr2_block")
+        return row >= 0 && row < boardSize && col >= 0 && col < boardSize;
+    }
+
+    private bool CheckGameWin(PlayerType playerType)
+    {
+        // 흑의 경우 금수(장목)가 있으면 승리 판정 안 함
+        if (playerType == PlayerType.PlayerA && CheckOverline(playerType))
         {
-            _blockController = GameObject.FindObjectOfType<BlockController>();
-            _gameUIController = GameObject.FindObjectOfType<GameUIController>();
-
-            StartGame();
-
-            if (_blockController != null)
-            {
-                _blockController.GenerateBoard();
-            }
-            else
-            {
-                Debug.Log("BlockController is null");
-            }
-
-            if (_gameUIController != null)
-            {
-                _gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
-                _gameUIController.InitializeUserUI(); // 유저 UI 초기화
-            }
-            else
-            {
-                Debug.Log("GameUIController is null");
-            }
+            Debug.Log("장목입니다.");
+            return false;
         }
 
-        _canvas = GameObject.FindObjectOfType<Canvas>();
+        bool basicWin = false;
+        // 가로 검사
+        for (int row = 0; row < boardSize && !basicWin; row++)
+        {
+            for (int col = 0; col <= boardSize - winCondition; col++)
+            {
+                bool win = true;
+                for (int i = 0; i < winCondition; i++)
+                {
+                    if (_board[row, col + i] != playerType)
+                    {
+                        win = false;
+                        break;
+                    }
+                }
+                if (win)
+                {
+                    basicWin = true;
+                    break;
+                }
+            }
+        }
+        // 세로 검사
+        if (!basicWin)
+        {
+            for (int col = 0; col < boardSize && !basicWin; col++)
+            {
+                for (int row = 0; row <= boardSize - winCondition; row++)
+                {
+                    bool win = true;
+                    for (int i = 0; i < winCondition; i++)
+                    {
+                        if (_board[row + i, col] != playerType)
+                        {
+                            win = false;
+                            break;
+                        }
+                    }
+                    if (win)
+                    {
+                        basicWin = true;
+                        break;
+                    }
+                }
+            }
+        }
+        // 우하단 대각선 검사
+        if (!basicWin)
+        {
+            for (int row = 0; row <= boardSize - winCondition && !basicWin; row++)
+            {
+                for (int col = 0; col <= boardSize - winCondition; col++)
+                {
+                    bool win = true;
+                    for (int i = 0; i < winCondition; i++)
+                    {
+                        if (_board[row + i, col + i] != playerType)
+                        {
+                            win = false;
+                            break;
+                        }
+                    }
+                    if (win)
+                    {
+                        basicWin = true;
+                        break;
+                    }
+                }
+            }
+        }
+        // 좌하단 대각선 검사
+        if (!basicWin)
+        {
+            for (int row = 0; row <= boardSize - winCondition && !basicWin; row++)
+            {
+                for (int col = winCondition - 1; col < boardSize; col++)
+                {
+                    bool win = true;
+                    for (int i = 0; i < winCondition; i++)
+                    {
+                        if (_board[row + i, col - i] != playerType)
+                        {
+                            win = false;
+                            break;
+                        }
+                    }
+                    if (win)
+                    {
+                        basicWin = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return basicWin;
     }
+
+    private int CountConsecutive(PlayerType playerType, int row, int col, int dRow, int dCol)
+    {
+        int count = 0;
+        while (IsValidPosition(row, col) && _board[row, col] == playerType)
+        {
+            count++;
+            row += dRow;
+            col += dCol;
+        }
+        return count;
+    }
+
+    private bool CheckOverline(PlayerType playerType)
+    {
+        int[][] directions = { new int[] { 0, 1 }, new int[] { 1, 0 }, new int[] { 1, 1 }, new int[] { 1, -1 } };
+        for (int row = 0; row < boardSize; row++)
+        {
+            for (int col = 0; col < boardSize; col++)
+            {
+                foreach (var dir in directions)
+                {
+                    int count = CountConsecutive(playerType, row, col, dir[0], dir[1]);
+                    if (count >= 6) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private bool IsOverlineAtPosition(PlayerType playerType, int row, int col)
+    {
+        int[][] directions = { new int[] { 0, 1 }, new int[] { 1, 0 }, new int[] { 1, 1 }, new int[] { 1, -1 } };
+        foreach (var dir in directions)
+        {
+            int count = 1;
+            count += CountConsecutive(playerType, row + dir[0], col + dir[1], dir[0], dir[1]);
+            count += CountConsecutive(playerType, row - dir[0], col - dir[1], -dir[0], -dir[1]);
+            if (count >= 6) return true;
+        }
+        return false;
+    }
+
+    private bool IsForbiddenAtPosition(PlayerType playerType, int row, int col)
+    {
+        if (_board[row, col] != PlayerType.None) return false;
+        _board[row, col] = playerType;
+        bool isForbidden = false;
+        if (playerType == PlayerType.PlayerA)
+        {
+            bool overline = IsOverlineAtPosition(playerType, row, col);
+            bool doubleThree = CheckDoubleThreeAccurate(playerType, row, col);
+            bool doubleFour = CheckDoubleFourAccurate(playerType, row, col);
+            isForbidden = overline || doubleThree || doubleFour;
+        }
+        _board[row, col] = PlayerType.None;
+        return isForbidden;
+    }
+
+    #endregion
+
+    #region Pattern Detection Helpers
+
+    // 후보 돌이 포함된 전체 라인을 동적으로 추출하는 헬퍼 함수입니다.
+    private string GetDynamicLineString(PlayerType player, int row, int col, int dRow, int dCol, out int candidateIndex)
+    {
+        int startRow = row, startCol = col;
+        // 방향 반대쪽으로 보드 경계까지 이동
+        while (IsValidPosition(startRow - dRow, startCol - dCol))
+        {
+            startRow -= dRow;
+            startCol -= dCol;
+        }
+        List<char> lineList = new List<char>();
+        candidateIndex = -1;
+        int index = 0;
+        int r = startRow, c = startCol;
+        while (IsValidPosition(r, c))
+        {
+            if (r == row && c == col)
+                candidateIndex = index;
+            // 빈 칸은 '0', 현재 플레이어의 돌은 '1', 상대 돌은 '2'
+            char cellChar = '0';
+            if (_board[r, c] != PlayerType.None)
+                cellChar = (_board[r, c] == player) ? '1' : '2';
+            lineList.Add(cellChar);
+            index++;
+            r += dRow;
+            c += dCol;
+        }
+        return new string(lineList.ToArray());
+    }
+
+    // 동적 슬라이딩 윈도우 방식을 이용하여 open three 패턴을 판정하는 함수입니다.
+    private bool HasOpenThreeInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        // open three 패턴 배열 (고정 패턴 외에 필요하면 추가 가능)
+        string[] openThreePatterns = { "01110", "010110", "011010" };
+
+        foreach (var pattern in openThreePatterns)
+        {
+            int patternLength = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLength; i++)
+            {
+                // 후보 돌이 윈도우 안에 포함되어 있어야 함
+                if (candidateIndex < i || candidateIndex >= i + patternLength)
+                    continue;
+                string window = lineStr.Substring(i, patternLength);
+                if (window == pattern)
+                {
+                    // 양쪽 경계: 보드 끝이면 open으로 간주(필요시 false로 처리 가능)
+                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                    bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
+                    if (leftOpen && rightOpen)
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 동적 슬라이딩 윈도우 방식을 이용하여 open four 패턴을 판정하는 함수입니다.
+    private bool HasOpenFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        // open four 패턴 배열
+        string[] openFourPatterns = { "011110", "0101110", "0110110", "0111010" };
+
+        foreach (var pattern in openFourPatterns)
+        {
+            int patternLength = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLength; i++)
+            {
+                if (candidateIndex < i || candidateIndex >= i + patternLength)
+                    continue;
+                string window = lineStr.Substring(i, patternLength);
+                if (window == pattern)
+                {
+                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                    bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
+                    if (leftOpen && rightOpen)
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 기존 함수와 동일하게, 후보 돌을 기준으로 동적 슬라이딩 윈도우를 적용해 open three 발생 횟수를 세는 함수입니다.
+    private int CountOpenThreeOccurrencesDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        int count = 0;
+        // 윈도우 길이를 고정값(예, 5글자, 6글자)로 검사합니다.
+        // 필요에 따라 동적 윈도우 크기를 적용할 수 있도록 개선 가능합니다.
+        // 5글자 윈도우 "01110" 검사
+        for (int i = 0; i <= lineStr.Length - 5; i++)
+        {
+            if (candidateIndex < i || candidateIndex >= i + 5) continue;
+            string window = lineStr.Substring(i, 5);
+            if (window == "01110")
+            {
+                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                bool rightOpen = (i + 5 < lineStr.Length) ? (lineStr[i + 5] == '0') : true;
+                if (leftOpen && rightOpen)
+                    count++;
+            }
+        }
+        // 6글자 윈도우 "010110" 또는 "011010" 검사
+        for (int i = 0; i <= lineStr.Length - 6; i++)
+        {
+            if (candidateIndex < i || candidateIndex >= i + 6) continue;
+            string window = lineStr.Substring(i, 6);
+            if (window == "010110" || window == "011010")
+            {
+                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                bool rightOpen = (i + 6 < lineStr.Length) ? (lineStr[i + 6] == '0') : true;
+                if (leftOpen && rightOpen)
+                    count++;
+            }
+        }
+        return count;
+    }
+
+    // 개선된 double three 판정 함수 – open four 판정을 동적 버전으로 사용합니다.
+    private bool CheckDoubleThreeAccurate(PlayerType player, int row, int col)
+    {
+        int totalCount = 0;
+        int[][] directions = {
+            new int[]{ 0, 1 },
+            new int[]{ 1, 0 },
+            new int[]{ 1, 1 },
+            new int[]{ 1, -1 }
+        };
+
+        foreach (var dir in directions)
+        {
+            // 동적 슬라이딩 윈도우 방식의 open four 판정을 사용하여,
+            // open four가 아니라면 open three 횟수를 추가합니다.
+            if (!HasOpenFourInLineDynamic(player, row, col, dir[0], dir[1]))
+            {
+                totalCount += CountOpenThreeOccurrencesDynamic(player, row, col, dir[0], dir[1]);
+            }
+        }
+        return totalCount >= 2;
+    }
+
+    // 개선된 double four 판정 함수 – 동적 방식의 open four 판정을 사용합니다.
+    private bool CheckDoubleFourAccurate(PlayerType player, int row, int col)
+    {
+        int count = 0;
+        int[][] directions = {
+            new int[]{ 0, 1 },
+            new int[]{ 1, 0 },
+            new int[]{ 1, 1 },
+            new int[]{ 1, -1 }
+        };
+
+        foreach (var dir in directions)
+        {
+            if (HasOpenFourInLineDynamic(player, row, col, dir[0], dir[1]))
+                count++;
+        }
+        return count >= 2;
+    }
+
+#endregion
+
     
-    
-    // 필요시 어플리케이션 종료 처리 (Pc버전에 맞게 적용할 예정)
-    // private void OnApplicationQuit()
-    // {
-    //     //게임을 종료 시 현재 UserData를 UserInformation으로 전달할 코드 작성
-    // }
 }

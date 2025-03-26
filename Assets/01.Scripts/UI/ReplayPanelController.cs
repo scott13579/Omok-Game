@@ -31,7 +31,7 @@ public class ReplayPanelController : PanelController
                GameManager.GameResult.Win => "승리",
                GameManager.GameResult.Lose => "패배",
                GameManager.GameResult.Draw => "무승부",
-               _ => "미완료"
+               _ => "기권"
            };
            AddReplay(i, "vs CPU", resultString);
        }

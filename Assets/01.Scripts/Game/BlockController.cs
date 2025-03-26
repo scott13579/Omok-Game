@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
-    [SerializeField] private GoyaTimer goyaTimer;
+    [SerializeField] private GoyaTimer goyaTimer;       
     /// <summary>
     /// 1. xMarker 재확인
     /// 2. 착수 버튼 구현 후 AI 턴에 AI 작동 확인
