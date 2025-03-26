@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,6 +8,8 @@ public class GameUIController : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroupA;
     [SerializeField] private CanvasGroup canvasGroupB;
+    [SerializeField] private TMP_Text nicknameText;
+    [SerializeField] private TMP_Text tierText;
     //[SerializeField] private CanvasGroup gameOverButton;
 
     public enum GameUIMode
@@ -21,6 +24,13 @@ public class GameUIController : MonoBehaviour
     private const float DisableAlpha = 0.5f;
     private const float EnableAlpha = 1f;
 
+    public void InitializeUserUI()
+    {
+        var user = UserInformations.Instance;
+        nicknameText.text = user.GetUserName();
+        tierText.text = $"Tier {user.GetTier()}";
+    }
+    
     public void SetGameUIMode(GameUIMode mode)
     {
         switch (mode)

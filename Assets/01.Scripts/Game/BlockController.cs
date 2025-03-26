@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
-    
+    [SerializeField] private GoyaTimer goyaTimer;
     /// <summary>
     /// 1. xMarker 재확인
     /// 2. 착수 버튼 구현 후 AI 턴에 AI 작동 확인
@@ -133,6 +133,10 @@ public class BlockController : MonoBehaviour
         // 선택 초기화 후 턴 변경
         _currentSelectedBlock = null;
         _isBlackTurn = !_isBlackTurn;
+        
+        // 타이머 초기화 및 시작
+        goyaTimer.InitTimer();
+        goyaTimer.StartTimer();
     }
     
     

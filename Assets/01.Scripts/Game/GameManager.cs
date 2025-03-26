@@ -66,6 +66,8 @@ public class GameManager : Singleton<GameManager>
         _board = new PlayerType[boardSize, boardSize];
         _blockController = GameObject.FindObjectOfType<BlockController>();
         // Debug.Log("GameManager: Board initialized in Awake()");
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        
     }
 
     private void Start()
@@ -481,7 +483,7 @@ public class GameManager : Singleton<GameManager>
     protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // OnSceneLoaded에 불려올 씬 이름이 일치해야 합니다.
-        if (scene.name == "Game")
+        if (scene.name == "Game_syr2_block")
         {
             _blockController = GameObject.FindObjectOfType<BlockController>();
             _gameUIController = GameObject.FindObjectOfType<GameUIController>();
@@ -500,6 +502,7 @@ public class GameManager : Singleton<GameManager>
             if (_gameUIController != null)
             {
                 _gameUIController.SetGameUIMode(GameUIController.GameUIMode.Init);
+                _gameUIController.InitializeUserUI(); // 유저 UI 초기화
             }
             else
             {
