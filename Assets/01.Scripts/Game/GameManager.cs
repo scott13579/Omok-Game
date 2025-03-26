@@ -485,131 +485,132 @@ public class GameManager : Singleton<GameManager>
 
     #region Pattern Detection Helpers
 
-    private bool HasOpenThreeInLine(PlayerType player, int row, int col, int dRow, int dCol)
+    // 후보 돌이 포함된 전체 라인을 동적으로 추출하는 헬퍼 함수입니다.
+    private string GetDynamicLineString(PlayerType player, int row, int col, int dRow, int dCol, out int candidateIndex)
     {
-        int lineLength = 7;
-        char[] line = new char[lineLength];
-        for (int i = 0; i < lineLength; i++)
-        {
-            int r = row + (i - 3) * dRow;
-            int c = col + (i - 3) * dCol;
-            if (IsValidPosition(r, c))
-            {
-                if (_board[r, c] == player) line[i] = '1';
-                else if (_board[r, c] == PlayerType.None) line[i] = '0';
-                else line[i] = '2';
-            }
-            else line[i] = '2';
-        }
-        string lineStr = new string(line);
-        string[] openThreePatterns = { "01110", "010110", "011010" };
-        foreach (var pattern in openThreePatterns)
-        {
-            if (lineStr.Contains(pattern)) return true;
-        }
-        return false;
-    }
-
-    private bool HasOpenFourInLine(PlayerType player, int row, int col, int dRow, int dCol)
-    {
-        int lineLength = 7;
-        char[] line = new char[lineLength];
-        for (int i = 0; i < lineLength; i++)
-        {
-            int r = row + (i - 3) * dRow;
-            int c = col + (i - 3) * dCol;
-            if (IsValidPosition(r, c))
-            {
-                if (_board[r, c] == player) line[i] = '1';
-                else if (_board[r, c] == PlayerType.None) line[i] = '0';
-                else line[i] = '2';
-            }
-            else line[i] = '2';
-        }
-        string lineStr = new string(line);
-        string[] openFourPatterns = { "011110", "0101110", "0110110", "0111010" };
-        foreach (var pattern in openFourPatterns)
-        {
-            if (lineStr.Contains(pattern)) return true;
-        }
-        return false;
-    }
-
-        // 후보 위치(row, col)에서 주어진 방향(dRow, dCol)에 대해 동적으로 라인을 추출하고,
-    // 그 라인에서 후보가 포함된 윈도우들을 검사하여 열린3 발생 횟수를 반환하는 함수 예제입니다.
-    private int CountOpenThreeOccurrencesDynamic(PlayerType player, int row, int col, int dRow, int dCol)
-    {
-        // 1. 해당 방향의 시작점을 결정 (보드 경계까지 거슬러 올라감)
         int startRow = row, startCol = col;
+        // 방향 반대쪽으로 보드 경계까지 이동
         while (IsValidPosition(startRow - dRow, startCol - dCol))
         {
             startRow -= dRow;
             startCol -= dCol;
         }
-        
-        // 2. 시작점부터 보드 경계까지 라인을 동적으로 추출
         List<char> lineList = new List<char>();
-        int candidateIndex = -1; // 후보 착수 위치의 인덱스
+        candidateIndex = -1;
         int index = 0;
         int r = startRow, c = startCol;
         while (IsValidPosition(r, c))
         {
             if (r == row && c == col)
                 candidateIndex = index;
-            
-            // 값 매핑: 빈 칸은 '0', 흑돌(현재 플레이어) '1', 백돌 '2'
+            // 빈 칸은 '0', 현재 플레이어의 돌은 '1', 상대 돌은 '2'
             char cellChar = '0';
             if (_board[r, c] != PlayerType.None)
-                cellChar = _board[r, c] == player ? '1' : '2';
-            
+                cellChar = (_board[r, c] == player) ? '1' : '2';
             lineList.Add(cellChar);
             index++;
             r += dRow;
             c += dCol;
         }
-        
-        string lineStr = new string(lineList.ToArray());
+        return new string(lineList.ToArray());
+    }
+
+    // 동적 슬라이딩 윈도우 방식을 이용하여 open three 패턴을 판정하는 함수입니다.
+    private bool HasOpenThreeInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        // open three 패턴 배열 (고정 패턴 외에 필요하면 추가 가능)
+        string[] openThreePatterns = { "01110", "010110", "011010" };
+
+        foreach (var pattern in openThreePatterns)
+        {
+            int patternLength = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLength; i++)
+            {
+                // 후보 돌이 윈도우 안에 포함되어 있어야 함
+                if (candidateIndex < i || candidateIndex >= i + patternLength)
+                    continue;
+                string window = lineStr.Substring(i, patternLength);
+                if (window == pattern)
+                {
+                    // 양쪽 경계: 보드 끝이면 open으로 간주(필요시 false로 처리 가능)
+                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                    bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
+                    if (leftOpen && rightOpen)
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 동적 슬라이딩 윈도우 방식을 이용하여 open four 패턴을 판정하는 함수입니다.
+    private bool HasOpenFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        // open four 패턴 배열
+        string[] openFourPatterns = { "011110", "0101110", "0110110", "0111010" };
+
+        foreach (var pattern in openFourPatterns)
+        {
+            int patternLength = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLength; i++)
+            {
+                if (candidateIndex < i || candidateIndex >= i + patternLength)
+                    continue;
+                string window = lineStr.Substring(i, patternLength);
+                if (window == pattern)
+                {
+                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                    bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
+                    if (leftOpen && rightOpen)
+                        return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 기존 함수와 동일하게, 후보 돌을 기준으로 동적 슬라이딩 윈도우를 적용해 open three 발생 횟수를 세는 함수입니다.
+    private int CountOpenThreeOccurrencesDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
         int count = 0;
-        
-        // 3. 후보 착수가 포함된 위치를 중심으로 가능한 모든 윈도우를 검사
-        // (윈도우 길이는 패턴에 따라 5글자 또는 6글자)
-        // 각 윈도우에 대해, 윈도우 바로 바깥쪽 셀(즉, 윈도우 왼쪽과 오른쪽)이 실제 보드에서 빈 칸('0')인지 체크합니다.
-        
-        // 예: 5글자 윈도우 "01110" 검사
+        // 윈도우 길이를 고정값(예, 5글자, 6글자)로 검사합니다.
+        // 필요에 따라 동적 윈도우 크기를 적용할 수 있도록 개선 가능합니다.
+        // 5글자 윈도우 "01110" 검사
         for (int i = 0; i <= lineStr.Length - 5; i++)
         {
-            // 후보 착수가 윈도우 안에 포함되어 있는지 체크
             if (candidateIndex < i || candidateIndex >= i + 5) continue;
-            
             string window = lineStr.Substring(i, 5);
             if (window == "01110")
             {
-                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : false;
-                bool rightOpen = (i + 5 < lineStr.Length) ? (lineStr[i + 5] == '0') : false;
+                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                bool rightOpen = (i + 5 < lineStr.Length) ? (lineStr[i + 5] == '0') : true;
                 if (leftOpen && rightOpen)
                     count++;
             }
         }
-        
-        // 예: 6글자 윈도우 "010110" 또는 "011010" 검사
+        // 6글자 윈도우 "010110" 또는 "011010" 검사
         for (int i = 0; i <= lineStr.Length - 6; i++)
         {
             if (candidateIndex < i || candidateIndex >= i + 6) continue;
-            
             string window = lineStr.Substring(i, 6);
             if (window == "010110" || window == "011010")
             {
-                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : false;
-                bool rightOpen = (i + 6 < lineStr.Length) ? (lineStr[i + 6] == '0') : false;
+                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                bool rightOpen = (i + 6 < lineStr.Length) ? (lineStr[i + 6] == '0') : true;
                 if (leftOpen && rightOpen)
                     count++;
             }
         }
-        
         return count;
     }
 
-
+    // 개선된 double three 판정 함수 – open four 판정을 동적 버전으로 사용합니다.
     private bool CheckDoubleThreeAccurate(PlayerType player, int row, int col)
     {
         int totalCount = 0;
@@ -622,8 +623,9 @@ public class GameManager : Singleton<GameManager>
 
         foreach (var dir in directions)
         {
-            // 해당 방향이 열린4를 형성한다면 열린3 판정에서 제외한다.
-            if (!HasOpenFourInLine(player, row, col, dir[0], dir[1]))
+            // 동적 슬라이딩 윈도우 방식의 open four 판정을 사용하여,
+            // open four가 아니라면 open three 횟수를 추가합니다.
+            if (!HasOpenFourInLineDynamic(player, row, col, dir[0], dir[1]))
             {
                 totalCount += CountOpenThreeOccurrencesDynamic(player, row, col, dir[0], dir[1]);
             }
@@ -631,57 +633,7 @@ public class GameManager : Singleton<GameManager>
         return totalCount >= 2;
     }
 
-    private bool HasOpenFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
-    {
-        // 1. 방향에 대해 라인의 시작점 결정 (보드 경계까지 거슬러 올라감)
-        int startRow = row, startCol = col;
-        while (IsValidPosition(startRow - dRow, startCol - dCol))
-        {
-            startRow -= dRow;
-            startCol -= dCol;
-        }
-    
-        // 2. 시작점부터 보드 경계까지 라인 추출
-        List<char> lineList = new List<char>();
-        int candidateIndex = -1;
-        int index = 0;
-        int r = startRow, c = startCol;
-        while (IsValidPosition(r, c))
-        {
-            if (r == row && c == col)
-                candidateIndex = index;
-            char cellChar = '0';
-            if (_board[r, c] != PlayerType.None)
-                cellChar = _board[r, c] == player ? '1' : '2';
-            lineList.Add(cellChar);
-            index++;
-            r += dRow;
-            c += dCol;
-        }
-        string lineStr = new string(lineList.ToArray());
-
-        // 3. 후보 돌이 포함된 윈도우들을 순회하며 open four 패턴 확인
-        string[] openFourPatterns = { "011110", "0101110", "0110110", "0111010" };
-        foreach (var pattern in openFourPatterns)
-        {
-            int windowLength = pattern.Length;
-            for (int i = 0; i <= lineStr.Length - windowLength; i++)
-            {
-                if (candidateIndex < i || candidateIndex >= i + windowLength) continue;
-                string window = lineStr.Substring(i, windowLength);
-                if (window == pattern)
-                {
-                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : false;
-                    bool rightOpen = (i + windowLength < lineStr.Length) ? (lineStr[i + windowLength] == '0') : false;
-                    if (leftOpen && rightOpen)
-                        return true;
-                }
-            }
-        }
-        return false;
-    }
-
-
+    // 개선된 double four 판정 함수 – 동적 방식의 open four 판정을 사용합니다.
     private bool CheckDoubleFourAccurate(PlayerType player, int row, int col)
     {
         int count = 0;
@@ -700,6 +652,7 @@ public class GameManager : Singleton<GameManager>
         return count >= 2;
     }
 
+#endregion
 
-    #endregion
+    
 }
