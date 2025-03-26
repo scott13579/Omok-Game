@@ -92,13 +92,24 @@ public class UserInformations : Singleton<UserInformations>
     }
 
     /// <summary>
-    /// 세팅 변경
+    /// BGM 변경
     /// </summary>
     /// <param name="isPlayBGM">배경음 설정</param>
-    /// <param name="isPlaySFX">효과음 설정</param>
-    public void UpdateUserSettingsData(bool isPlayBGM, bool isPlaySFX)
+    
+    public void UpdateUserBGMData(bool isPlayBGM)
     {
         _currentUserData.isPlayBGM = isPlayBGM;
+        
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
+        PlayerPrefs.Save();
+    }
+    
+    /// <summary>
+    /// SFX 변경
+    /// </summary>
+    /// <param name="isPlaySFX"></param>
+    public void UpdateUserSFXData(bool isPlaySFX)
+    {
         _currentUserData.isPlaySFX = isPlaySFX;
         
         PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));

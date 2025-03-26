@@ -103,11 +103,9 @@ public class CoinPanelController : MonoBehaviour
                 UserInformations.Instance.UpdateUserCoin(coinChanged: 100);
                 
                 ChangeTextAnimation(true);
-
-                // 효과음 재생
-                // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-                // if (UserInformations.IsPlaySFX)
-                _audioSource.PlayOneShot(_coinAddAudioClip);
+                
+                if (UserInformations.Instance.IsPlaySFX())
+                    _audioSource.PlayOneShot(_coinAddAudioClip);
             });
             sequence.AppendInterval(0.5f);
         }
@@ -115,10 +113,7 @@ public class CoinPanelController : MonoBehaviour
 
     public void EmptyCoin()
     {
-        // 효과음 재생
-        // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
-        // if (UserInformations.IsPlaySFX)
-        _audioSource.PlayOneShot(_coinEmptyAudioClip);
+        if (UserInformations.Instance.IsPlaySFX()) _audioSource.PlayOneShot(_coinEmptyAudioClip);
         
         GetComponent<RectTransform>().DOPunchPosition(new Vector3(20f, 0f, 0f), 1f, 7);
     }
