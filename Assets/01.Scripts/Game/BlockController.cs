@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -133,4 +134,47 @@ public class BlockController : MonoBehaviour
         _currentSelectedBlock = null;
         _isBlackTurn = !_isBlackTurn;
     }
+    
+    
+    
+    /// <summary>
+    /// 금수 표시 제거
+    /// </summary>
+    public void ClearForbiddenMarkers()
+    {
+        for (int r = 0; r < boardSize; r++)
+        {
+            for (int c = 0; c < boardSize; c++)
+            {
+                _blocks[r, c].isForbidden = false;
+
+                // 금수 마커 제거
+                if (_blocks[r, c].GetMarkerType() == Block.MarkerType.xMarker)
+                {
+                    _blocks[r, c].SetMarker(Block.MarkerType.None);
+                }
+            }
+        }
+    }
+
+    
+    /// <summary>
+    /// 금수 표시
+    /// </summary>
+    public delegate bool IsForbiddenDelegate(int row, int col);
+    public void ShowForbiddenMarkers(IsForbiddenDelegate isForbiddenCheck)
+    {
+        for (int r = 0; r < boardSize; r++)
+        {
+            for (int c = 0; c < boardSize; c++)
+            {
+                if (_blocks[r, c].GetMarkerType() == Block.MarkerType.None && isForbiddenCheck(r, c))
+                {
+                    _blocks[r, c].isForbidden = true;
+                    _blocks[r, c].SetMarker(Block.MarkerType.xMarker);
+                }
+            }
+        }
+    }
+
 }

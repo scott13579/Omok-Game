@@ -17,6 +17,8 @@ public class Block : MonoBehaviour, IPointerClickHandler
     public delegate void OnBlockClicked(Block block);
     public event OnBlockClicked _onBlockClicked;
 
+    public bool isForbidden;
+    
     // 각 블록의 좌표
     public int row;
     public int col;
@@ -62,20 +64,20 @@ public class Block : MonoBehaviour, IPointerClickHandler
     /// <summary>
     /// xMarker 스프라이트 설정 메소드
     /// </summary>
-    public void SetXmarker(int row, int col)
-    {
-        Debug.Log("SetXmarker 호출");
-        
-        if (xMarkerSprite != null)
-        {
-            MarkerType markerType = MarkerType.xMarker;
-            _blockController.PlaceMarker(markerType, row, col);
-        }
-        else
-        {
-            Debug.LogWarning("xMarkerSprite is not assigned.");
-        }
-    }
+    // public void SetXmarker(int row, int col)
+    // {
+    //     Debug.Log("SetXmarker 호출");
+    //     
+    //     if (xMarkerSprite != null)
+    //     {
+    //         MarkerType markerType = MarkerType.xMarker;
+    //         _blockController.PlaceMarker(markerType, row, col);
+    //     }
+    //     else
+    //     {
+    //         Debug.LogWarning("xMarkerSprite is not assigned.");
+    //     }
+    // }
 
     /// <summary>
     /// 현재 마커 타입 반환
