@@ -8,6 +8,8 @@ public class MainPanelController : MonoBehaviour
 {
     [SerializeField] private Transform canvasTransform;
 
+    [SerializeField] private TMP_Text tierText;
+    [SerializeField] private TMP_Text nicknameText;
     [SerializeField] private GameObject replayPanelPrefab;
     [SerializeField] private GameObject rankingPanelPrefab;
     [SerializeField] private GameObject shopPanelPrefab;
@@ -25,7 +27,18 @@ public class MainPanelController : MonoBehaviour
         else
         {
             Debug.Log("자동 로그인된 유저: " + UserInformations.Instance.GetUserId());
+            UpdateUserInfoUI(); // 자동 로그인 시에도 정보 반영
         }
+    }
+
+    /// <summary>
+    /// User Profile 갱신해주는 함수
+    /// </summary>
+    public void UpdateUserInfoUI()
+    {
+        var user = UserInformations.Instance;
+        nicknameText.text = user.GetUserName();
+        tierText.text = $"Tier {user.GetTier()}"; // 혹은 사용자 포맷
     }
     
     public void OnClickPlayButton()

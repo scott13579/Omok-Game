@@ -12,6 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Game_KWS.unity
     guid: 7ad114366c690114c8963dcd24af2bef
   - enabled: 1
-    path: Assets/Scenes/Game_syr2_block 2.unity
-    guid: 267d63023c3ca9c48817c49e80e614bd
+    path: Assets/Scenes/Game_syr2_block.unity
+    guid: 8d4dc47651013234490687b92655abe0
   m_configObjects: {}
