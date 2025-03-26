@@ -7,14 +7,18 @@ public class Block : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] private Sprite whiteStoneSprite;
     [SerializeField] private Sprite blackStoneSprite;
+    [SerializeField] private Sprite selectorSprite;
+    [SerializeField] private Sprite xMarkerSprite;
     
     private Image _image;
-    public enum MarkerType { None, Black, White }
+    public enum MarkerType { None, Black, White, Selector, xMarker }
     private MarkerType _currentMarker = MarkerType.None;
-    
+    BlockController _blockController;
     public delegate void OnBlockClicked(Block block);
     public event OnBlockClicked _onBlockClicked;
 
+    public bool isForbidden;
+    
     // 각 블록의 좌표
     public int row;
     public int col;
@@ -42,12 +46,38 @@ public class Block : MonoBehaviour, IPointerClickHandler
                 _image.sprite = whiteStoneSprite;
                 SetTransparency(1.0f);
                 break;
+            case MarkerType.Selector:
+                _image.sprite = selectorSprite;
+                SetTransparency(1.0f);
+                break;
             case MarkerType.None:
                 _image.sprite = null;
                 SetTransparency(0);
                 break;
+            case MarkerType.xMarker:
+                _image.sprite = xMarkerSprite;
+                SetTransparency(1.0f);
+                break;
         }
     }
+    
+    /// <summary>
+    /// xMarker 스프라이트 설정 메소드
+    /// </summary>
+    // public void SetXmarker(int row, int col)
+    // {
+    //     Debug.Log("SetXmarker 호출");
+    //     
+    //     if (xMarkerSprite != null)
+    //     {
+    //         MarkerType markerType = MarkerType.xMarker;
+    //         _blockController.PlaceMarker(markerType, row, col);
+    //     }
+    //     else
+    //     {
+    //         Debug.LogWarning("xMarkerSprite is not assigned.");
+    //     }
+    // }
 
     /// <summary>
     /// 현재 마커 타입 반환

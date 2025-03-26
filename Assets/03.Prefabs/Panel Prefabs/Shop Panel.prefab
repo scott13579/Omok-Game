@@ -497,7 +497,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 7300558896193277661}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 871354059308141559}
+        m_TargetAssemblyTypeName: ShopPanelController, Assembly-CSharp
+        m_MethodName: OnClickShopItemButton
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 1
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &2341362288590507948
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -768,7 +780,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 6489659526408186190}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 871354059308141559}
+        m_TargetAssemblyTypeName: ShopPanelController, Assembly-CSharp
+        m_MethodName: OnClickShopItemButton
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &4110549415158717669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1227,6 +1251,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 04df96126be898c439653b34057a0b3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  coinPurchaseMessagePrefab: {fileID: 1701304877284066310, guid: 741a59a7751f8ff418c40cd7904b70e6, type: 3}
+  canvasTransform: {fileID: 5179952127331321638}
 --- !u!1 &6562780609430512063
 GameObject:
   m_ObjectHideFlags: 0

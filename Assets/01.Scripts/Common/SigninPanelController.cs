@@ -44,12 +44,27 @@ public class SigninPanelController : MonoBehaviour
         else if (password == storedData.userPassword)
         {
             UserInformations.Instance.InitalizeUser(id, storedData);
-            
-            ShowCheckPanel("로그인에 성공했습니다.");
 
             Debug.Log($"현재 유저 : {UserInformations.Instance.GetUserId()}, \n 현재 코인 : {storedData.coin}");
+
+            // 유저 정보 UI 갱신
+            MainPanelController mainPanel = FindObjectOfType<MainPanelController>();
+            if (mainPanel != null)
+            {
+                mainPanel.UpdateUserInfoUI();
+            }
             
-            // 메인 패널로 이동
+            // 코인 정보 갱신
+            CoinPanelController coinPanel = FindObjectOfType<CoinPanelController>();
+            if (coinPanel != null)
+            {
+                coinPanel.InitCoinCount(UserInformations.Instance.GetCoin()); // 코인 UI 초기화
+            }
+
+            ShowCheckPanel("로그인에 성공했습니다.", () =>
+            {
+                Destroy(this.gameObject); // SigninPanel 제거
+            });
         }
     }
     

@@ -81,19 +81,19 @@ public class GameResultPanelController : MonoBehaviour
     /// <param name="score">게임 종료 후 점수</param>
     /// <param name="tier">게임 종료 후 급수</param>
     /// <param name="promotionPoints">필요 승급 포인트</param>
-    public void ShowGameResult(TierManager.GameResultType gameResultType, int score, int tier, int promotionPoints)
+    public void ShowGameResult(GameManager.GameResult gameResultType, int score, int tier, int promotionPoints)
     {
         InitializePanel(score, tier);
 
         switch (gameResultType)
         {
-            case TierManager.GameResultType.Win:
+            case GameManager.GameResult.Win:
                 gameWinText.SetActive(true);
                 break;
-            case TierManager.GameResultType.Lose:
+            case GameManager.GameResult.Lose:
                 gameLoseText.SetActive(true);
                 break;
-            case TierManager.GameResultType.Draw:
+            case GameManager.GameResult.Draw:
                 gameDrawText.SetActive(true);
                 break;
         }
@@ -106,6 +106,6 @@ public class GameResultPanelController : MonoBehaviour
     // 메인 씬으로 변경
     public void OnClickConfirmButton()
     {
-        // SceneManager.LoadScene()
+        GameManager.Instance.ChangeToMainScene();
     }
 }

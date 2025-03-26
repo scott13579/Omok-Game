@@ -29,7 +29,18 @@ public class CoinPanelController : MonoBehaviour
     private void Start()
     {
         // 유저 정보의 코인 갯수로 초기화
-        InitCoinCount(UserInformations.Instance.GetCoin());
+        // InitCoinCount(GameManager.Instance.coinCount);
+        // 현재 로그인된 유저가 있는지 확인
+        if (!string.IsNullOrEmpty(UserInformations.Instance.GetUserId()))
+        {
+            // 로그인된 유저라면 코인 값을 초기화해서 화면에 표시
+            InitCoinCount(UserInformations.Instance.GetCoin());
+        }
+        else
+        {
+            // 로그인되지 않은 상태라면 초기화 생략 + 경고 로그 출력
+            Debug.LogWarning("코인 초기화 실패: 로그인된 유저 정보가 없습니다.");
+        }
     }
 
     /// <summary>
@@ -42,11 +53,6 @@ public class CoinPanelController : MonoBehaviour
         _coinCountText.text = _coinCount.ToString();
     }
 
-    /// <summary>
-    /// 코인과 텍스트 애니메이션
-    /// </summary>
-    /// <param name="isAdd">코인 충전, 차감 수</param>
-    /// <param name="onComplete"></param>
     private void ChangeTextAnimation(bool isAdd, Action onComplete = null)
     {
         float duration = 0.2f;
@@ -92,30 +98,27 @@ public class CoinPanelController : MonoBehaviour
         {
             sequence.AppendCallback(() =>
             {
-                // 유저 데이터의 코인 수 변경
-                UserInformations.Instance.UpdateUserData(coinChanged: + 100);
+                // 코인을 구매했을 때 유저 정보의 코인 갯수 증가
+                // GameManager.Instance.coinCount += 100;
+                UserInformations.Instance.UpdateUserCoin(coinChanged: 100);
                 
                 ChangeTextAnimation(true);
 
                 // 효과음 재생
-                if (UserInformations.Instance.IsPlaySFX())
-                {
-                    _audioSource.PlayOneShot(_coinAddAudioClip);    
-                }
+                // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
+                // if (UserInformations.IsPlaySFX)
+                _audioSource.PlayOneShot(_coinAddAudioClip);
             });
             sequence.AppendInterval(0.5f);
         }
-        
-        InitCoinCount(UserInformations.Instance.GetCoin());
     }
 
     public void EmptyCoin()
     {
         // 효과음 재생
-        if (UserInformations.Instance.IsPlaySFX())
-        {
-            _audioSource.PlayOneShot(_coinAddAudioClip);    
-        }
+        // 세팅 패널, 유저 인포메이션 작성 시 주석 해제
+        // if (UserInformations.IsPlaySFX)
+        _audioSource.PlayOneShot(_coinEmptyAudioClip);
         
         GetComponent<RectTransform>().DOPunchPosition(new Vector3(20f, 0f, 0f), 1f, 7);
     }
@@ -151,7 +154,7 @@ public class CoinPanelController : MonoBehaviour
             _coinRemoveImageObject.GetComponent<RectTransform>().anchoredPosition = new Vector2(-50, 0);
             
             // 유저 데이터의 코인 수 차감
-            UserInformations.Instance.UpdateUserData(coinChanged: - 100);
+            UserInformations.Instance.UpdateUserCoin(coinChanged: -100);;
             
         });
         coinSequence.Append(DOTween.Sequence().Join(_coinRemoveImageObject.GetComponent<Image>()

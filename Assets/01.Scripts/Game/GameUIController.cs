@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,9 @@ public class GameUIController : MonoBehaviour
 {
     [SerializeField] private CanvasGroup canvasGroupA;
     [SerializeField] private CanvasGroup canvasGroupB;
-    [SerializeField] private Button gameOverButton;
+    [SerializeField] private TMP_Text nicknameText;
+    [SerializeField] private TMP_Text tierText;
+    //[SerializeField] private CanvasGroup gameOverButton;
 
     public enum GameUIMode
     {
@@ -21,6 +24,13 @@ public class GameUIController : MonoBehaviour
     private const float DisableAlpha = 0.5f;
     private const float EnableAlpha = 1f;
 
+    public void InitializeUserUI()
+    {
+        var user = UserInformations.Instance;
+        nicknameText.text = user.GetUserName();
+        tierText.text = $"Tier {user.GetTier()}";
+    }
+    
     public void SetGameUIMode(GameUIMode mode)
     {
         switch (mode)
@@ -28,7 +38,7 @@ public class GameUIController : MonoBehaviour
             case GameUIMode.Init:
                 canvasGroupA.gameObject.SetActive(true);
                 canvasGroupB.gameObject.SetActive(true);
-                gameOverButton.gameObject.SetActive(false);
+                //gameOverButton.gameObject.SetActive(false);
                 
                 canvasGroupA.alpha = DisableAlpha;
                 canvasGroupB.alpha = DisableAlpha;
@@ -36,7 +46,7 @@ public class GameUIController : MonoBehaviour
             case GameUIMode.TurnA:
                 canvasGroupA.gameObject.SetActive(true);
                 canvasGroupB.gameObject.SetActive(true);
-                gameOverButton.gameObject.SetActive(false);
+                //gameOverButton.gameObject.SetActive(false);
                 
                 canvasGroupA.alpha = EnableAlpha;
                 canvasGroupB.alpha = DisableAlpha;
@@ -44,7 +54,7 @@ public class GameUIController : MonoBehaviour
             case GameUIMode.TurnB:
                 canvasGroupA.gameObject.SetActive(true);
                 canvasGroupB.gameObject.SetActive(true);
-                gameOverButton.gameObject.SetActive(false);
+                //gameOverButton.gameObject.SetActive(false);
                 
                 canvasGroupA.alpha = DisableAlpha;
                 canvasGroupB.alpha = EnableAlpha;
@@ -52,9 +62,9 @@ public class GameUIController : MonoBehaviour
             //오목에서는 승 무 패 모두 생각해야함.
             //추가로 백돌 승과 같은 문구도 SetActive 추가필요? 혹은 다른 방식 생각 가능.
             case GameUIMode.GameOver:
-                canvasGroupA.gameObject.SetActive(false);
-                canvasGroupB.gameObject.SetActive(false);
-                gameOverButton.gameObject.SetActive(true);
+                /*canvasGroupA.gameObject.SetActive(false);
+                canvasGroupB.gameObject.SetActive(false);*/
+                //gameOverButton.gameObject.SetActive(true);
                 
                 
                 canvasGroupA.alpha = DisableAlpha;
@@ -80,6 +90,12 @@ public class GameUIController : MonoBehaviour
     
     public void OnClickBackButton()
     {
+        if (GameManager.Instance == null)
+        {
+            Debug.LogError("GameManager.Instance가 null입니다!");
+            return;
+        }
+
         GameManager.Instance.OpenConfirmPanel("게임을 기권하시겠습니까?", () =>
         {
             GameManager.Instance.ChangeToMainScene();
