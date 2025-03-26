@@ -1090,6 +1090,7 @@ MonoBehaviour:
   canvasTransform: {fileID: 1565866412}
   tierText: {fileID: 1034010287}
   nicknameText: {fileID: 2013118396}
+  gameStartButton: {fileID: 1119396}
   replayPanelPrefab: {fileID: 6522165851036481057, guid: 79359e29d959ada41b4858d32e02f4d0, type: 3}
   rankingPanelPrefab: {fileID: 6522165851036481057, guid: 34915a8c2f7de1340b01bb995c502b0e, type: 3}
   shopPanelPrefab: {fileID: 6522165851036481057, guid: 448501409365e7f4f80d2c38b610df6f, type: 3}

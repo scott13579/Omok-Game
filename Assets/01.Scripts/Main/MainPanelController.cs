@@ -3,19 +3,25 @@ using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MainPanelController : MonoBehaviour
 {
     [SerializeField] private Transform canvasTransform;
 
+    [Header("Text")]
     [SerializeField] private TMP_Text tierText;
     [SerializeField] private TMP_Text nicknameText;
+    
+    [Header("Button")]
+    [SerializeField] private Button gameStartButton;
+    
+    [Header("Prefabs")]
     [SerializeField] private GameObject replayPanelPrefab;
     [SerializeField] private GameObject rankingPanelPrefab;
     [SerializeField] private GameObject shopPanelPrefab;
     [SerializeField] private GameObject settingsPanelPrefab;
     [SerializeField] private GameObject signinPanelPrefab;
-
     [SerializeField] private GameObject notEnoughCoinTextPrefab;
 
     private void Start()
@@ -43,6 +49,8 @@ public class MainPanelController : MonoBehaviour
     
     public void OnClickPlayButton()
     {
+        gameStartButton.interactable = false; // 버튼 비활성화
+
         int currentCoin = UserInformations.Instance.GetCoin();
 
         if (currentCoin >= 100)
@@ -57,6 +65,7 @@ public class MainPanelController : MonoBehaviour
         {
             Debug.Log("코인이 부족합니다");
             ShowNotEnoughCoinMessage();
+            gameStartButton.interactable = true; // 실패 시 버튼 다시 활성화
         }
     }
     
