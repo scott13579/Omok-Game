@@ -10,10 +10,14 @@ using UnityEngine.UI;
 public class SwitchController : MonoBehaviour
 {
     public AudioManager audioManager;
-    [SerializeField] private Image handleImage;
+    // [SerializeField] private Image handleImage;
     [SerializeField] private AudioClip clickSound;
     
-    private bool _isOn;
+    [SerializeField] private RectTransform BGMHandleRectTransform;
+    [SerializeField] private RectTransform SFXHandleRectTransform;
+    
+    private bool _isBGMOn;
+    private bool _isSFXOn;
     public delegate void OnSwitchChangeDelegate(bool isOn);
     public OnSwitchChangeDelegate OnSwitchChanged;
     
@@ -21,35 +25,58 @@ public class SwitchController : MonoBehaviour
 
     private void Awake()
     {
-        _handleRectTransform = handleImage.GetComponent<RectTransform>();
+        // _handleRectTransform = handleImage.GetComponent<RectTransform>();
     }
     
     // 스위치 초기상태
     private void Start()
     {
-        _handleRectTransform.anchoredPosition = new Vector2(-14, 0);
-        _isOn = false;
+        _isBGMOn = UserInformations.Instance.IsPlayBGM();
+        _isSFXOn = UserInformations.Instance.IsPlaySFX();
+        SetOnSFX(UserInformations.Instance.IsPlaySFX(), SFXHandleRectTransform);
+        SetOnBGM(UserInformations.Instance.IsPlayBGM(), BGMHandleRectTransform);
     }
     
     /// <summary>
     /// 스위치 온/오프 모션, 효과음
     /// </summary>
     /// <param name="isOn">_isOn</param>
-    private void SetOn(bool isOn)
+    private void SetOnSFX(bool isOn, RectTransform go)
     {
         if (isOn)
         {
-            _handleRectTransform.DOAnchorPosX(14, 0.2f);
+            go.DOAnchorPosX(14, 0.2f);
             // 스위치 켜질 때 효과음 재생
             if (clickSound != null)
                 audioManager.PlaySFX(clickSound);
         }
         else
         {
-            _handleRectTransform.DOAnchorPosX(-14, 0.2f);
+            go.DOAnchorPosX(-14, 0.2f);
         }
         OnSwitchChanged?.Invoke(isOn);
-        _isOn = isOn;
+        _isSFXOn = isOn;
+    }
+    
+    /// <summary>
+    /// 스위치 온/오프 모션, 효과음
+    /// </summary>
+    /// <param name="isOn">_isOn</param>
+    private void SetOnBGM(bool isOn, RectTransform go)
+    {
+        if (isOn)
+        {
+            go.DOAnchorPosX(14, 0.2f);
+            // 스위치 켜질 때 효과음 재생
+            if (clickSound != null)
+                audioManager.PlaySFX(clickSound);
+        }
+        else
+        {
+            go.DOAnchorPosX(-14, 0.2f);
+        }
+        OnSwitchChanged?.Invoke(isOn);
+        _isBGMOn = isOn;
     }
 
     /// <summary>
@@ -57,14 +84,16 @@ public class SwitchController : MonoBehaviour
     /// </summary>
     public void OnClickSwitchSFX()
     {
-        SetOn(!_isOn);
-        audioManager.SetSFX(_isOn);
+        SetOnSFX(!_isSFXOn, SFXHandleRectTransform);
+        UserInformations.Instance.UpdateUserSFXData(_isSFXOn);
+        audioManager.SetSFX(_isSFXOn);
     }
 
     public void OnClickSwitchBGM()
     {
-        SetOn(!_isOn);
-        Debug.Log("_isOn 상태: " + _isOn);
-        audioManager.SetBGM(_isOn);
+        SetOnBGM(!_isBGMOn, BGMHandleRectTransform);
+        UserInformations.Instance.UpdateUserBGMData(_isBGMOn);
+        Debug.Log("_isOn 상태: " + _isBGMOn);
+        audioManager.SetBGM(_isBGMOn);
     }
 }

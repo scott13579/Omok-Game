@@ -8,7 +8,6 @@ using UnityEngine.SceneManagement;
 public abstract class Singleton<T> : MonoBehaviour where T : Component
 {
     private static T _instance;
-
     public static T Instance
     {
         get
@@ -27,7 +26,7 @@ public abstract class Singleton<T> : MonoBehaviour where T : Component
         }
     }
 
-    private void Awake()
+    protected void Awake()
     {
         if (_instance == null)
         {

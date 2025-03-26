@@ -1,16 +1,26 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
+    
+    /// <summary>
+    /// 1. xMarker 재확인
+    /// 2. 착수 버튼 구현 후 AI 턴에 AI 작동 확인
+    /// 2.5 게임매니저나 미니맥스에서 AI가 착수할 때 사용하는 메소드나 코드 확인
+    /// </summary>
+    
     [SerializeField] private GameObject blockPrefab;
     // SpriteRenderer 대신 Image 사용
     [SerializeField] private Image boardImage;  
     [SerializeField] private int boardSize = 15; // 오목판 크기
 
+    // private Button placeButton; // 착수버튼
     private float stoneScale = 1f; // 오목 알 크기
-    private Block[,] _blocks; // 블록 배열
+    public Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
+    public Block _currentSelectedBlock; // 현재 선택된 블록
 
     public delegate void OnBlockClicked(int row, int col);
     public OnBlockClicked OnBlockClickedDelegate;
@@ -86,12 +96,85 @@ public class BlockController : MonoBehaviour
     /// </summary>
     private void HandleBlockClick(Block block)
     {
+        // 이미 착수한 블록이면 리턴
         if (block.GetMarkerType() != Block.MarkerType.None)
             return;
 
+        // 이전에 선택한 블록 SelectorSprite 제거
+        if (_currentSelectedBlock != null)
+        {
+            _currentSelectedBlock.SetMarker(Block.MarkerType.None);
+        }
+        
+        // 현재 클릭한 블록 SelectorSprite 설정
+        block.SetMarker(Block.MarkerType.Selector);
+        // 현재 선택한 블록 업데이트
+        _currentSelectedBlock = block;
+    }
+
+    public void OnClickPlaceStone()
+    {
+        // 선택된 블록이 없으면 리턴
+        if(_currentSelectedBlock == null)
+            return;
+        
+        // 현재 차례의 MarkerType 설정
         var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
-        block.SetMarker(markerType);
-        OnBlockClickedDelegate?.Invoke(block.row, block.col);
+        
+        int row = _currentSelectedBlock.row;
+        int col = _currentSelectedBlock.col;
+        
+        // 보드 상태 갱신
+        PlaceMarker(markerType, row, col);
+        OnBlockClickedDelegate?.Invoke(row, col);
+        
+        // _currentSelectedBlock.SetMarker(markerType);
+
+        // 선택 초기화 후 턴 변경
+        _currentSelectedBlock = null;
         _isBlackTurn = !_isBlackTurn;
     }
+    
+    
+    
+    /// <summary>
+    /// 금수 표시 제거
+    /// </summary>
+    public void ClearForbiddenMarkers()
+    {
+        for (int r = 0; r < boardSize; r++)
+        {
+            for (int c = 0; c < boardSize; c++)
+            {
+                _blocks[r, c].isForbidden = false;
+
+                // 금수 마커 제거
+                if (_blocks[r, c].GetMarkerType() == Block.MarkerType.xMarker)
+                {
+                    _blocks[r, c].SetMarker(Block.MarkerType.None);
+                }
+            }
+        }
+    }
+
+    
+    /// <summary>
+    /// 금수 표시
+    /// </summary>
+    public delegate bool IsForbiddenDelegate(int row, int col);
+    public void ShowForbiddenMarkers(IsForbiddenDelegate isForbiddenCheck)
+    {
+        for (int r = 0; r < boardSize; r++)
+        {
+            for (int c = 0; c < boardSize; c++)
+            {
+                if (_blocks[r, c].GetMarkerType() == Block.MarkerType.None && isForbiddenCheck(r, c))
+                {
+                    _blocks[r, c].isForbidden = true;
+                    _blocks[r, c].SetMarker(Block.MarkerType.xMarker);
+                }
+            }
+        }
+    }
+
 }

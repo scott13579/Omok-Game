@@ -6,12 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Main.unity
-    guid: b225b145cd0f3e143bb01cec9d6182fe
-  - enabled: 1
-    path: Assets/Scenes/Game.unity
-    guid: f2cd13b870dda6e4d86ea5bc10392c5f
+    path: Assets/Scenes/Main_KWS.unity
+    guid: dddae90eab803df449457cf71cd32942
   - enabled: 1
     path: Assets/Scenes/Game_KWS.unity
     guid: 7ad114366c690114c8963dcd24af2bef
+  - enabled: 1
+    path: Assets/Scenes/Game_syr2_block.unity
+    guid: 8d4dc47651013234490687b92655abe0
   m_configObjects: {}
