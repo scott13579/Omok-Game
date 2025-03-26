@@ -20,7 +20,6 @@ public class TierManager : MonoBehaviour
     private void Start()
     {
         InitializeTier(UserInformations.Instance.GetScore(), UserInformations.Instance.GetTier());
-        Debug.Log($"현재 유저 점수 : {_currentScore}, 현재 유저 급수 : {_currentTier}");
     }
 
     /// <summary>
@@ -73,7 +72,7 @@ public class TierManager : MonoBehaviour
         }
         
         // 유저 정보에 현재 점수와 티어 전달
-        UserInformations.Instance.UpdateUserData(scoreChanged: _currentScore, tierChanged: _currentTier);
+        UserInformations.Instance.UpdateUserData(scoreChanged:_currentScore, tierChanged:_currentTier);
         
         _gameResultPanelController.ShowGameResult(gameResultType, _currentScore, _currentTier, GetPromotionPoints(_currentTier));
     }
