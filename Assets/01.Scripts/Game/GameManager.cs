@@ -204,24 +204,24 @@ public class GameManager : Singleton<GameManager>
                 Invoke("AIMove", 0.5f);
                 break;
             
-            /*case TurnType.PlayerB:
-                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                _blockController.OnBlockClickedDelegate = (row, col) =>
-                {
-                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-                    {
-                        var gameResult = CheckGameResult();
-                        if (gameResult == GameResult.None)
-                        {
-                            SetTurn(TurnType.PlayerA);
-                        }
-                        else
-                        {
-                            EndGame(gameResult);
-                        }
-                    }
-                };
-                break;*/
+            // case TurnType.PlayerB:
+            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+            //     _blockController.OnBlockClickedDelegate = (row, col) =>
+            //     {
+            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+            //         {
+            //             var gameResult = CheckGameResult();
+            //             if (gameResult == GameResult.None)
+            //             {
+            //                 SetTurn(TurnType.PlayerA);
+            //             }
+            //             else
+            //             {
+            //                 EndGame(gameResult);
+            //             }
+            //         }
+            //     };
+            //     break;
         }
     }
 
@@ -246,10 +246,10 @@ public class GameManager : Singleton<GameManager>
                     EndGame(gameResult);
                 }
             }
-        } 
-        else
-        {
-            EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
+            else
+            {
+                EndGame(GameResult.Win); // AI가 둘 수 없으면 인간 승리 처리
+            }
         }
     }
 
