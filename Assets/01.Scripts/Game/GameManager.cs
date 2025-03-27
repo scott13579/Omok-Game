@@ -20,9 +20,6 @@ public class GameManager : Singleton<GameManager>
     [HideInInspector] public int coinCount;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject confirmPanel;
-    [SerializeField] private GameObject signinPanel;
-    [SerializeField] private GameObject signupPanel;
-    [SerializeField] private GameObject replayPanel;
 
     private BlockController _blockController;
     private GameUIController _gameUIController;
@@ -51,8 +48,6 @@ public class GameManager : Singleton<GameManager>
         base.Awake();
         _board = new PlayerType[boardSize, boardSize];
         _blockController = GameObject.FindObjectOfType<BlockController>();
-        // Debug.Log("GameManager: Board initialized in Awake()");
-        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
     private void Start()
@@ -60,10 +55,10 @@ public class GameManager : Singleton<GameManager>
         _board ??= new PlayerType[boardSize, boardSize];
         _canvas = FindObjectOfType<Canvas>();
 
-        // if (_board != null && _blockController != null)
-        // {
-        //     StartGame();
-        // }
+        if (_board != null && _blockController != null)
+        {
+            StartGame();
+        }
     }
 
     protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -72,10 +67,10 @@ public class GameManager : Singleton<GameManager>
         {
             _blockController = GameObject.FindObjectOfType<BlockController>();
             _gameUIController = GameObject.FindObjectOfType<GameUIController>();
-        
+
+            StartGame();
             _blockController?.GenerateBoard();
             _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
-            _gameUIController?.InitializeUserUI(); // 유저 UI 초기화
         }
         _canvas = GameObject.FindObjectOfType<Canvas>();
     }
@@ -88,7 +83,6 @@ public class GameManager : Singleton<GameManager>
     {
         _gameType = gameType;
         SceneManager.LoadScene("Game_syr2_block");
-        StartGame();
     }
 
     public void ChangeToMainScene()
@@ -109,7 +103,7 @@ public class GameManager : Singleton<GameManager>
 
     #region Game Flow
 
-    public void StartGame()
+    private void StartGame()
     {
         _goyaTimer = FindObjectOfType<GoyaTimer>();
         _tierManager = FindObjectOfType<TierManager>();
@@ -159,30 +153,30 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            // case TurnType.PlayerB:
-            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     // AI 턴에는 사용자 입력 비활성화
-            //     _blockController.OnBlockClickedDelegate = null;
-            //     // 약간의 지연 후 AI 이동 실행
-            //     Invoke("AIMove", 0.5f);
-            //     break;
-            
             case TurnType.PlayerB:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                _blockController.OnBlockClickedDelegate = (row, col) =>
-                {
-                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-                    {
-                        var result = CheckGameResult();
-                        if (result == GameResult.None)
-                        {
-                            SetTurn(TurnType.PlayerA);
-                        }
-                        else EndGame(result);
-                    }
-                };
+                // AI 턴에는 사용자 입력 비활성화
+                _blockController.OnBlockClickedDelegate = null;
+                // 약간의 지연 후 AI 이동 실행
+                Invoke("AIMove", 0.5f);
                 break;
-
+            
+            
+            // case TurnType.PlayerB:
+            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+            //     _blockController.OnBlockClickedDelegate = (row, col) =>
+            //     {
+            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+            //         {
+            //             var result = CheckGameResult();
+            //             if (result == GameResult.None)
+            //             {
+            //                 SetTurn(TurnType.PlayerA);
+            //             }
+            //             else EndGame(result);
+            //         }
+            //     };
+            //     break;
         }
     }
     
@@ -467,102 +461,92 @@ public class GameManager : Singleton<GameManager>
         }
         return false;
     }
-
+    
     private bool IsForbiddenAtPosition(PlayerType playerType, int row, int col)
     {
         if (_board[row, col] != PlayerType.None) return false;
         _board[row, col] = playerType;
+
         bool isForbidden = false;
         if (playerType == PlayerType.PlayerA)
         {
             bool overline = IsOverlineAtPosition(playerType, row, col);
             bool doubleThree = CheckDoubleThreeAccurate(playerType, row, col);
             bool doubleFour = CheckDoubleFourAccurate(playerType, row, col);
+
+            if (isForbidden = overline || doubleThree || doubleFour)
+            {
+                Debug.Log($"[금수 검사] ({row},{col}) → 장목: {overline}, 33: {doubleThree}, 44: {doubleFour}");
+            }
+
             isForbidden = overline || doubleThree || doubleFour;
         }
+
         _board[row, col] = PlayerType.None;
         return isForbidden;
     }
 
+    
     #endregion
 
-    #region Pattern Detection Helpers
+    #region Pattern Detection Helpers (기본 OpenThree 기반 금수)
 
-    // 후보 돌이 포함된 전체 라인을 동적으로 추출하는 헬퍼 함수입니다.
+    private static readonly string[] OpenThreePatterns = { "01110", "010110", "011010" };
+    private static readonly string[] OpenFourPatterns = { "011110", "0101110", "0110110", "0111010" };
+
+    private static readonly string[] FourPatterns =
+        { "011110", "0101110", "0110110", "0111010", "211110", "011112", "2101110", "0101112", "2110110", "0110112", "2111010", "0111012"};
+
+    private static readonly int[][] Directions = new int[][]
+    {
+        new int[] { 0, 1 },   // 가로
+        new int[] { 1, 0 },   // 세로
+        new int[] { 1, 1 },   // 대각 ↘
+        new int[] { 1, -1 }   // 대각 ↙
+    };
+
+    // 방향 따라 줄 추출 (후보 포함)
     private string GetDynamicLineString(PlayerType player, int row, int col, int dRow, int dCol, out int candidateIndex)
     {
         int startRow = row, startCol = col;
-        // 방향 반대쪽으로 보드 경계까지 이동
         while (IsValidPosition(startRow - dRow, startCol - dCol))
         {
             startRow -= dRow;
             startCol -= dCol;
         }
+
         List<char> lineList = new List<char>();
         candidateIndex = -1;
         int index = 0;
         int r = startRow, c = startCol;
+
         while (IsValidPosition(r, c))
         {
-            if (r == row && c == col)
-                candidateIndex = index;
-            // 빈 칸은 '0', 현재 플레이어의 돌은 '1', 상대 돌은 '2'
-            char cellChar = '0';
-            if (_board[r, c] != PlayerType.None)
-                cellChar = (_board[r, c] == player) ? '1' : '2';
+            if (r == row && c == col) candidateIndex = index;
+            char cellChar = _board[r, c] == PlayerType.None ? '0' :
+                            (_board[r, c] == player ? '1' : '2');
             lineList.Add(cellChar);
             index++;
             r += dRow;
             c += dCol;
         }
+
         return new string(lineList.ToArray());
     }
 
-    // 동적 슬라이딩 윈도우 방식을 이용하여 open three 패턴을 판정하는 함수입니다.
-    private bool HasOpenThreeInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
-    {
-        int candidateIndex;
-        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
-        // open three 패턴 배열 (고정 패턴 외에 필요하면 추가 가능)
-        string[] openThreePatterns = { "01110", "010110", "011010" };
-
-        foreach (var pattern in openThreePatterns)
-        {
-            int patternLength = pattern.Length;
-            for (int i = 0; i <= lineStr.Length - patternLength; i++)
-            {
-                // 후보 돌이 윈도우 안에 포함되어 있어야 함
-                if (candidateIndex < i || candidateIndex >= i + patternLength)
-                    continue;
-                string window = lineStr.Substring(i, patternLength);
-                if (window == pattern)
-                {
-                    // 양쪽 경계: 보드 끝이면 open으로 간주(필요시 false로 처리 가능)
-                    bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
-                    bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
-                    if (leftOpen && rightOpen)
-                        return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    // 동적 슬라이딩 윈도우 방식을 이용하여 open four 패턴을 판정하는 함수입니다.
+    // Open Four(STRAIGHT FOUR) 판별
     private bool HasOpenFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
     {
         int candidateIndex;
         string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
-        // open four 패턴 배열
-        string[] openFourPatterns = { "011110", "0101110", "0110110", "0111010" };
 
-        foreach (var pattern in openFourPatterns)
+        foreach (var pattern in OpenFourPatterns)
         {
             int patternLength = pattern.Length;
             for (int i = 0; i <= lineStr.Length - patternLength; i++)
             {
-                if (candidateIndex < i || candidateIndex >= i + patternLength)
-                    continue;
+                if (candidateIndex < i || candidateIndex >= i + patternLength) continue;
+
                 string window = lineStr.Substring(i, patternLength);
                 if (window == pattern)
                 {
@@ -576,58 +560,41 @@ public class GameManager : Singleton<GameManager>
         return false;
     }
 
-    // 기존 함수와 동일하게, 후보 돌을 기준으로 동적 슬라이딩 윈도우를 적용해 open three 발생 횟수를 세는 함수입니다.
+    // Open Three 카운트
     private int CountOpenThreeOccurrencesDynamic(PlayerType player, int row, int col, int dRow, int dCol)
     {
         int candidateIndex;
         string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
         int count = 0;
-        // 윈도우 길이를 고정값(예, 5글자, 6글자)로 검사합니다.
-        // 필요에 따라 동적 윈도우 크기를 적용할 수 있도록 개선 가능합니다.
-        // 5글자 윈도우 "01110" 검사
-        for (int i = 0; i <= lineStr.Length - 5; i++)
+
+        foreach (var pattern in OpenThreePatterns)
         {
-            if (candidateIndex < i || candidateIndex >= i + 5) continue;
-            string window = lineStr.Substring(i, 5);
-            if (window == "01110")
+            int patternLen = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLen; i++)
             {
-                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
-                bool rightOpen = (i + 5 < lineStr.Length) ? (lineStr[i + 5] == '0') : true;
-                if (leftOpen && rightOpen)
-                    count++;
-            }
-        }
-        // 6글자 윈도우 "010110" 또는 "011010" 검사
-        for (int i = 0; i <= lineStr.Length - 6; i++)
-        {
-            if (candidateIndex < i || candidateIndex >= i + 6) continue;
-            string window = lineStr.Substring(i, 6);
-            if (window == "010110" || window == "011010")
-            {
-                bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
-                bool rightOpen = (i + 6 < lineStr.Length) ? (lineStr[i + 6] == '0') : true;
-                if (leftOpen && rightOpen)
-                    count++;
+                if (candidateIndex < i || candidateIndex >= i + patternLen) continue;
+
+                string window = lineStr.Substring(i, patternLen);
+                if (window == pattern)
+                {
+                    bool leftBlocked = (i - 1 >= 0) && (lineStr[i - 1] == '2');
+                    bool rightBlocked = (i + patternLen < lineStr.Length) && (lineStr[i + patternLen] == '2');
+
+                    // 양쪽 모두 백돌이 아니라면 Open Three
+                    if (!(leftBlocked && rightBlocked))
+                        count++;
+                }
             }
         }
         return count;
     }
 
-    // 개선된 double three 판정 함수 – open four 판정을 동적 버전으로 사용합니다.
+    // 33금수 검사
     private bool CheckDoubleThreeAccurate(PlayerType player, int row, int col)
     {
         int totalCount = 0;
-        int[][] directions = {
-            new int[]{ 0, 1 },
-            new int[]{ 1, 0 },
-            new int[]{ 1, 1 },
-            new int[]{ 1, -1 }
-        };
-
-        foreach (var dir in directions)
+        foreach (var dir in Directions)
         {
-            // 동적 슬라이딩 윈도우 방식의 open four 판정을 사용하여,
-            // open four가 아니라면 open three 횟수를 추가합니다.
             if (!HasOpenFourInLineDynamic(player, row, col, dir[0], dir[1]))
             {
                 totalCount += CountOpenThreeOccurrencesDynamic(player, row, col, dir[0], dir[1]);
@@ -636,26 +603,56 @@ public class GameManager : Singleton<GameManager>
         return totalCount >= 2;
     }
 
-    // 개선된 double four 판정 함수 – 동적 방식의 open four 판정을 사용합니다.
+    
+    
+    private bool HasFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    {
+        int candidateIndex;
+        string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+
+        foreach (var pattern in FourPatterns)
+        {
+            int patternLength = pattern.Length;
+            for (int i = 0; i <= lineStr.Length - patternLength; i++)
+            {
+                if (candidateIndex < i || candidateIndex >= i + patternLength) continue;
+
+                string window = lineStr.Substring(i, patternLength);
+                if (window == pattern)
+                {
+                    // "011110"은 양쪽이 열려야만 인정
+                    if (pattern == "011110")
+                    {
+                        bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
+                        bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
+                        if (leftOpen || rightOpen)
+                            return true;
+                    }
+                    else
+                    {
+                        // 나머지 패턴은 양쪽 막혀도 인정
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    
+    // 44금수 검사
     private bool CheckDoubleFourAccurate(PlayerType player, int row, int col)
     {
         int count = 0;
-        int[][] directions = {
-            new int[]{ 0, 1 },
-            new int[]{ 1, 0 },
-            new int[]{ 1, 1 },
-            new int[]{ 1, -1 }
-        };
-
-        foreach (var dir in directions)
+        foreach (var dir in Directions)
         {
-            if (HasOpenFourInLineDynamic(player, row, col, dir[0], dir[1]))
+            if (HasFourInLineDynamic(player, row, col, dir[0], dir[1]))
                 count++;
         }
         return count >= 2;
     }
 
-#endregion
+    #endregion
+
 
     
 }
