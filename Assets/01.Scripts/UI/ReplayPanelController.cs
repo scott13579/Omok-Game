@@ -22,6 +22,7 @@ public class ReplayPanelController : PanelController
     private void Start()
     {
         Debug.Log("리플레이 컨트롤러 호출");
+        ClearContent();
         
        // 게임 수만큼 ReplayItem 생성
        int gameCount = UserInformations.Instance.GetGameCount();
@@ -49,5 +50,13 @@ public class ReplayPanelController : PanelController
         GameObject newItem = Instantiate(replayItemPrefab, contentTransform);
         ReplayItem replayItem = newItem.GetComponent<ReplayItem>();
         replayItem.SetReplayData(gameCount, opponent, result);
+    }
+
+    private void ClearContent()
+    {
+        foreach (Transform child in contentTransform)
+        {
+            Destroy(child.gameObject);
+        }
     }
 }
