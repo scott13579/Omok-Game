@@ -1480,6 +1480,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bgmClip: {fileID: 8300000, guid: fecae2a77cef6694caa4dd7624c09ef9, type: 3}
   clickClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
+  bgmVolume: 0.5
+  sfxVolume: 0.5
 --- !u!4 &1542362016
 Transform:
   m_ObjectHideFlags: 0

@@ -4,24 +4,18 @@ using UnityEngine.UI;
 
 public class BlockController : MonoBehaviour
 {
-    [SerializeField] private GoyaTimer goyaTimer;       
-    /// <summary>
-    /// 1. xMarker 재확인
-    /// 2. 착수 버튼 구현 후 AI 턴에 AI 작동 확인
-    /// 2.5 게임매니저나 미니맥스에서 AI가 착수할 때 사용하는 메소드나 코드 확인
-    /// </summary>
-    
+    [SerializeField] private GoyaTimer goyaTimer;      
     [SerializeField] private GameObject blockPrefab;
-    // SpriteRenderer 대신 Image 사용
     [SerializeField] private Image boardImage;  
     [SerializeField] private int boardSize = 15; // 오목판 크기
-
-    // private Button placeButton; // 착수버튼
+    
     private float stoneScale = 1f; // 오목 알 크기
     public Block[,] _blocks; // 블록 배열
     private bool _isBlackTurn = true; // 흑/백 차례 제어
     public Block _currentSelectedBlock; // 현재 선택된 블록
 
+    private Block _lastPlacedBlock = null;
+    
     public delegate void OnBlockClicked(int row, int col);
     public OnBlockClicked OnBlockClickedDelegate;
 
@@ -95,8 +89,48 @@ public class BlockController : MonoBehaviour
     {
         if (row >= 0 && row < boardSize && col >= 0 && col < boardSize)
         {
-            _blocks[row, col].SetMarker(markerType);
-            _board[row, col] = markerType;
+            Block targetBlock = _blocks[row, col];
+            if (targetBlock != null)
+            {
+                if (_lastPlacedBlock != null)
+                {
+                    _lastPlacedBlock.HideLastPositionIndicator();
+                }
+
+                targetBlock.SetMarker(markerType);
+
+                targetBlock.ShowLastPositionIndicator();
+                _lastPlacedBlock = targetBlock;
+
+                if (_board != null)
+                {
+                    _board[row, col] = markerType;
+                }
+            }
+            else
+            {
+                Debug.LogError($"Block at row {row} col {col} is null");
+            }
+            // if (_blocks[row, col] != null)
+            // {
+            //     _blocks[row, col].SetMarker(markerType);
+            //
+            //     if (_board != null)
+            //     {
+            //         _board[row, col] = markerType;
+            //     }
+            // }
+            // else
+            // {
+            //     Debug.LogError($"Block at [{row}, {col} is null]");
+            // }
+
+            // _blocks[row, col].SetMarker(markerType);
+            // _board[row, col] = markerType;
+        }
+        else
+        {
+            Debug.LogWarning($"PlaceMarker: Invalid position [{row},{col}]");
         }
     }
 
@@ -124,8 +158,9 @@ public class BlockController : MonoBehaviour
     public void OnClickPlaceStone()
     {
         // 선택된 블록이 없으면 리턴
-        if(_currentSelectedBlock == null)
+        if(_currentSelectedBlock == null || _currentSelectedBlock.GetMarkerType() != Block.MarkerType.Selector)
             return;
+        
         
         // 현재 차례의 MarkerType 설정
         var markerType = _isBlackTurn ? Block.MarkerType.Black : Block.MarkerType.White;
@@ -135,6 +170,7 @@ public class BlockController : MonoBehaviour
         
         // 보드 상태 갱신
         PlaceMarker(markerType, row, col);
+        
         OnBlockClickedDelegate?.Invoke(row, col);
         
         // _currentSelectedBlock.SetMarker(markerType);
