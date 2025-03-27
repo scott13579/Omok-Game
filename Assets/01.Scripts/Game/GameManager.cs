@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-
-
 [Serializable]
 public class MoveData
 {
@@ -160,7 +158,6 @@ public class GameManager : Singleton<GameManager>
             //     // 약간의 지연 후 AI 이동 실행
             //     Invoke("AIMove", 0.5f);
             //     break;
-            
             
             case TurnType.PlayerB:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
@@ -653,7 +650,5 @@ public class GameManager : Singleton<GameManager>
     }
     
     #endregion
-
-
     
 }
