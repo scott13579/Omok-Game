@@ -1088,6 +1088,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   canvasTransform: {fileID: 1565866412}
+  selectedImage: {fileID: 890029261}
   tierText: {fileID: 1034010287}
   nicknameText: {fileID: 2013118396}
   gameStartButton: {fileID: 1119396}

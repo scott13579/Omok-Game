@@ -8,7 +8,9 @@ using UnityEngine.UI;
 public class MainPanelController : MonoBehaviour
 {
     [SerializeField] private Transform canvasTransform;
-
+    [SerializeField] private Image selectedImage;
+    private string _selectedProfileId;
+    
     [Header("Text")]
     [SerializeField] private TMP_Text tierText;
     [SerializeField] private TMP_Text nicknameText;
@@ -45,6 +47,13 @@ public class MainPanelController : MonoBehaviour
         var user = UserInformations.Instance;
         nicknameText.text = user.GetUserName();
         tierText.text = $"Tier {user.GetTier()}"; // 혹은 사용자 포맷
+        _selectedProfileId = user.GetUserProfileImageId();
+        
+        Sprite sprite = Resources.Load<Sprite>($"Profiles/{_selectedProfileId}");
+        if (sprite != null)
+        {
+            selectedImage.sprite = sprite;
+        }
     }
     
     public void OnClickPlayButton()

@@ -60,10 +60,10 @@ public class GameManager : Singleton<GameManager>
         _board ??= new PlayerType[boardSize, boardSize];
         _canvas = FindObjectOfType<Canvas>();
 
-        if (_board != null && _blockController != null)
-        {
-            StartGame();
-        }
+        // if (_board != null && _blockController != null)
+        // {
+        //     StartGame();
+        // }
     }
 
     protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -72,8 +72,7 @@ public class GameManager : Singleton<GameManager>
         {
             _blockController = GameObject.FindObjectOfType<BlockController>();
             _gameUIController = GameObject.FindObjectOfType<GameUIController>();
-
-            StartGame();
+        
             _blockController?.GenerateBoard();
             _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
             _gameUIController?.InitializeUserUI(); // 유저 UI 초기화
@@ -89,6 +88,7 @@ public class GameManager : Singleton<GameManager>
     {
         _gameType = gameType;
         SceneManager.LoadScene("Game_syr2_block");
+        StartGame();
     }
 
     public void ChangeToMainScene()
@@ -109,7 +109,7 @@ public class GameManager : Singleton<GameManager>
 
     #region Game Flow
 
-    private void StartGame()
+    public void StartGame()
     {
         _goyaTimer = FindObjectOfType<GoyaTimer>();
         _tierManager = FindObjectOfType<TierManager>();
