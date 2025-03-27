@@ -137,7 +137,7 @@ public class GameManager : Singleton<GameManager>
             case TurnType.PlayerA:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
                 _blockController.ClearForbiddenMarkers();
-                _blockController.ShowForbiddenMarkers((row, col) => IsForbiddenAtPosition(PlayerType.PlayerA, row, col));
+                _blockController.ShowForbiddenMarkers((row, col) => IsForbiddenAt(PlayerType.PlayerA, row, col));
                 _blockController.OnBlockClickedDelegate = (row, col) =>
                 {
                     if (SetNewBoardValue(PlayerType.PlayerA, row, col))
@@ -153,30 +153,30 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            case TurnType.PlayerB:
-                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                // AI 턴에는 사용자 입력 비활성화
-                _blockController.OnBlockClickedDelegate = null;
-                // 약간의 지연 후 AI 이동 실행
-                Invoke("AIMove", 0.5f);
-                break;
-            
-            
             // case TurnType.PlayerB:
             //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     _blockController.OnBlockClickedDelegate = (row, col) =>
-            //     {
-            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-            //         {
-            //             var result = CheckGameResult();
-            //             if (result == GameResult.None)
-            //             {
-            //                 SetTurn(TurnType.PlayerA);
-            //             }
-            //             else EndGame(result);
-            //         }
-            //     };
+            //     // AI 턴에는 사용자 입력 비활성화
+            //     _blockController.OnBlockClickedDelegate = null;
+            //     // 약간의 지연 후 AI 이동 실행
+            //     Invoke("AIMove", 0.5f);
             //     break;
+            
+            
+            case TurnType.PlayerB:
+                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+                _blockController.OnBlockClickedDelegate = (row, col) =>
+                {
+                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+                    {
+                        var result = CheckGameResult();
+                        if (result == GameResult.None)
+                        {
+                            SetTurn(TurnType.PlayerA);
+                        }
+                        else EndGame(result);
+                    }
+                };
+                break;
         }
     }
     
@@ -225,19 +225,19 @@ public class GameManager : Singleton<GameManager>
         if (playerType == PlayerType.PlayerA)
         {
             _board[row, col] = playerType;
-            if (IsOverlineAtPosition(playerType, row, col))
+            if (IsOverlineAt(playerType, row, col))
             {
                 Debug.Log($"[SetNewBoardValue] 장목 금수입니다. {row}, {col}");
                 _board[row, col] = PlayerType.None;
                 return false;
             }
-            if (CheckDoubleThreeAccurate(playerType, row, col))
+            if (CheckDoubleThree(playerType, row, col))
             {
                 Debug.Log($"[SetNewBoardValue] 33금수입니다. {row}, {col}");
                 _board[row, col] = PlayerType.None;
                 return false;
             }
-            if (CheckDoubleFourAccurate(playerType, row, col))
+            if (CheckDoubleFour(playerType, row, col))
             {
                 Debug.Log($"[SetNewBoardValue] 44금수입니다. {row}, {col}");
                 _board[row, col] = PlayerType.None;
@@ -449,7 +449,7 @@ public class GameManager : Singleton<GameManager>
         return false;
     }
 
-    private bool IsOverlineAtPosition(PlayerType playerType, int row, int col)
+    private bool IsOverlineAt(PlayerType playerType, int row, int col)
     {
         int[][] directions = { new int[] { 0, 1 }, new int[] { 1, 0 }, new int[] { 1, 1 }, new int[] { 1, -1 } };
         foreach (var dir in directions)
@@ -462,7 +462,7 @@ public class GameManager : Singleton<GameManager>
         return false;
     }
     
-    private bool IsForbiddenAtPosition(PlayerType playerType, int row, int col)
+    private bool IsForbiddenAt(PlayerType playerType, int row, int col)
     {
         if (_board[row, col] != PlayerType.None) return false;
         _board[row, col] = playerType;
@@ -470,9 +470,9 @@ public class GameManager : Singleton<GameManager>
         bool isForbidden = false;
         if (playerType == PlayerType.PlayerA)
         {
-            bool overline = IsOverlineAtPosition(playerType, row, col);
-            bool doubleThree = CheckDoubleThreeAccurate(playerType, row, col);
-            bool doubleFour = CheckDoubleFourAccurate(playerType, row, col);
+            bool overline = IsOverlineAt(playerType, row, col);
+            bool doubleThree = CheckDoubleThree(playerType, row, col);
+            bool doubleFour = CheckDoubleFour(playerType, row, col);
 
             if (isForbidden = overline || doubleThree || doubleFour)
             {
@@ -493,9 +493,12 @@ public class GameManager : Singleton<GameManager>
 
     private static readonly string[] OpenThreePatterns = { "01110", "010110", "011010" };
     private static readonly string[] OpenFourPatterns = { "011110", "0101110", "0110110", "0111010" };
-
     private static readonly string[] FourPatterns =
-        { "011110", "0101110", "0110110", "0111010", "211110", "011112", "2101110", "0101112", "2110110", "0110112", "2111010", "0111012"};
+    {
+        "011110", "0101110", "0110110", "0111010",
+        "211110", "011112", "2101110", "0101112",
+        "2110110", "0110112", "2111010", "0111012"
+    };
 
     private static readonly int[][] Directions = new int[][]
     {
@@ -590,7 +593,7 @@ public class GameManager : Singleton<GameManager>
     }
 
     // 33금수 검사
-    private bool CheckDoubleThreeAccurate(PlayerType player, int row, int col)
+    private bool CheckDoubleThree(PlayerType player, int row, int col)
     {
         int totalCount = 0;
         foreach (var dir in Directions)
@@ -605,10 +608,11 @@ public class GameManager : Singleton<GameManager>
 
     
     
-    private bool HasFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
+    private int CountFourInLineDynamic(PlayerType player, int row, int col, int dRow, int dCol)
     {
         int candidateIndex;
         string lineStr = GetDynamicLineString(player, row, col, dRow, dCol, out candidateIndex);
+        int count = 0;
 
         foreach (var pattern in FourPatterns)
         {
@@ -620,37 +624,34 @@ public class GameManager : Singleton<GameManager>
                 string window = lineStr.Substring(i, patternLength);
                 if (window == pattern)
                 {
-                    // "011110"은 양쪽이 열려야만 인정
                     if (pattern == "011110")
                     {
                         bool leftOpen = (i - 1 >= 0) ? (lineStr[i - 1] == '0') : true;
                         bool rightOpen = (i + patternLength < lineStr.Length) ? (lineStr[i + patternLength] == '0') : true;
                         if (leftOpen || rightOpen)
-                            return true;
+                            count++;
                     }
                     else
                     {
-                        // 나머지 패턴은 양쪽 막혀도 인정
-                        return true;
+                        count++;
                     }
                 }
             }
         }
-        return false;
+        return count;
     }
     
     // 44금수 검사
-    private bool CheckDoubleFourAccurate(PlayerType player, int row, int col)
+    private bool CheckDoubleFour(PlayerType player, int row, int col)
     {
-        int count = 0;
+        int totalCount = 0;
         foreach (var dir in Directions)
         {
-            if (HasFourInLineDynamic(player, row, col, dir[0], dir[1]))
-                count++;
+            totalCount += CountFourInLineDynamic(player, row, col, dir[0], dir[1]);
         }
-        return count >= 2;
+        return totalCount >= 2;
     }
-
+    
     #endregion
 
 
