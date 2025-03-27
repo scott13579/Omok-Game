@@ -12,18 +12,4 @@ public class SettingsPanelController : PanelController
     {
         base.OnClickBackButton(); // 부모 클래스의 HidePanel() 호출하여 패널 비활성화
     }
-
-    
-    
-    
-    // 그냥 AudioManager에서 UserInformation으로.
-    public void OnSFXToggleValueChanged(bool value)
-    {
-        
-    }
-
-    public void OnBGMToggleValueChanged(bool value)
-    {
-        
-    }
 }

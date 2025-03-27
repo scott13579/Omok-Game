@@ -64,6 +64,7 @@ public class SigninPanelController : MonoBehaviour
             ShowCheckPanel("로그인에 성공했습니다.", () =>
             {
                 Destroy(this.gameObject); // SigninPanel 제거
+                AudioManager.Instance.InitAudio();
             });
         }
     }

@@ -1332,9 +1332,6 @@ MonoBehaviour:
   coinCount: 0
   settingsPanel: {fileID: 6522165851036481057, guid: da02edd9f8377404c8f6e30979477615, type: 3}
   confirmPanel: {fileID: 5440722811237793094, guid: cd2f2316f3c53414ba5cf569203398e5, type: 3}
-  signinPanel: {fileID: 0}
-  signupPanel: {fileID: 0}
-  replayPanel: {fileID: 0}
 --- !u!4 &1389584324
 Transform:
   m_ObjectHideFlags: 0
@@ -1452,6 +1449,52 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 791665732314036114, guid: 218a8946c0c034a4b953e468c4be1fd7, type: 3}
   m_PrefabInstance: {fileID: 1522410416}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1542362014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1542362016}
+  - component: {fileID: 1542362015}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1542362015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542362014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bgmClip: {fileID: 8300000, guid: fecae2a77cef6694caa4dd7624c09ef9, type: 3}
+  clickClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
+--- !u!4 &1542362016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542362014}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1557517579
 GameObject:
   m_ObjectHideFlags: 0
@@ -2624,3 +2667,4 @@ SceneRoots:
   - {fileID: 1565866412}
   - {fileID: 1007101314}
   - {fileID: 1389584324}
+  - {fileID: 1542362016}
