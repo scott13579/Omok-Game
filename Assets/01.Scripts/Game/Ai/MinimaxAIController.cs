@@ -8,9 +8,26 @@ using System.Linq;
 public static class MinimaxAIController
 {
     private static Random random = new Random();
-    private static readonly int maxDepth = 2; // 탐색 깊이
+    private static int GetMaxDepth(DifficultyLevel difficulty)
+    {
+        switch (difficulty)
+        {
+            case DifficultyLevel.Easy: return 1;   // 쉬움: Depth 1
+            case DifficultyLevel.Normal: return 2; // 보통: Depth 2
+            case DifficultyLevel.Hard: return 2;   // 어려움: Depth 2
+            default: return 2;                   // 기본값
+        }
+    }
+
     private static readonly float WIN_SCORE = 1000000f; // 승리 점수 (매우 큰 값)
     private static readonly float OPPONENT_SCORE_WEIGHT = 1.1f; // 상대방 점수에 대한 가중치 (방어 중시)
+    
+    public enum DifficultyLevel
+    {
+        Easy,
+        Normal,
+        Hard
+    }
 
     #region 가중치 정의
     // --- 연속 패턴 가중치 ---
@@ -104,7 +121,7 @@ public static class MinimaxAIController
     /// <summary>
     /// Minimax 알고리즘을 사용하여 최적의 수를 찾아 반환합니다. (제한된 후보 수 탐색 적용)
     /// </summary>
-    public static (int row, int col)? GetBestMove(GameManager.PlayerType[,] board)
+    public static (int row, int col)? GetBestMove(GameManager.PlayerType[,] board, DifficultyLevel difficulty)
     {
         var candidateMovesList = GetCandidateMoves(board).ToList();
         if (candidateMovesList.Count == 0) return null;
@@ -122,7 +139,14 @@ public static class MinimaxAIController
 
         // --- 제한된 후보 수 탐색 (Limited Candidate Search) ---
         // 상위 N개의 후보 수만 깊은 탐색 대상으로 선정
-        int maxCandidatesToExploreDeeply = 3; // 깊게 탐색할 최대 후보 수 (3, 6, 9로 난이도 조절 가능)
+        int maxCandidatesToExploreDeeply;
+        switch (difficulty)
+        {
+            case DifficultyLevel.Easy: maxCandidatesToExploreDeeply = 3; break;   // 쉬움: 상위 3개
+            case DifficultyLevel.Normal: maxCandidatesToExploreDeeply = 6; break; // 보통: 상위 6개
+            case DifficultyLevel.Hard: maxCandidatesToExploreDeeply = 9; break;   // 어려움: 상위 9개
+            default: maxCandidatesToExploreDeeply = 6; break;                     // 기본값
+        }
         var topCandidates = orderedCandidateMoves.Take(maxCandidatesToExploreDeeply).ToList();
         // ----------------------------------------------------
 
@@ -134,7 +158,7 @@ public static class MinimaxAIController
         foreach (var move in topCandidates) // 수정된 코드: 상위 N개만 탐색
         {
             board[move.row, move.col] = GameManager.PlayerType.PlayerB;
-            float score = DoMinimax(board, 0, false, float.MinValue, float.MaxValue); // Minimax 시작
+            float score = DoMinimax(board, 0, false, float.MinValue, float.MaxValue,difficulty); // Minimax 시작
             board[move.row, move.col] = GameManager.PlayerType.None;
 
             if (score > bestScore) {
@@ -424,8 +448,9 @@ public static class MinimaxAIController
     /// <param name="alpha">알파 값 (최대화 플레이어가 보장할 수 있는 최소 점수)</param>
     /// <param name="beta">베타 값 (최소화 플레이어가 보장할 수 있는 최대 점수)</param>
     /// <returns>현재 상태의 평가 점수</returns>
-    private static float DoMinimax(GameManager.PlayerType[,] board, int depth, bool isMaximizing, float alpha, float beta)
+    private static float DoMinimax(GameManager.PlayerType[,] board, int depth, bool isMaximizing, float alpha, float beta,DifficultyLevel difficulty)
     {
+        int currentMaxDepth = GetMaxDepth(difficulty);
         // 종료 조건 1: 게임 승패 결정 확인
         if (CheckGameWin(GameManager.PlayerType.PlayerA, board)) return -WIN_SCORE + depth; // 상대 승리 (AI 패배), 깊이에 따라 점수 차감
         if (CheckGameWin(GameManager.PlayerType.PlayerB, board)) return WIN_SCORE - depth;  // AI 승리, 깊이에 따라 점수 차감 (빨리 이기는 것이 좋음)
@@ -433,7 +458,7 @@ public static class MinimaxAIController
         var candidateMoves = GetCandidateMoves(board).ToList();
 
         // 종료 조건 2: 최대 탐색 깊이 도달 또는 더 이상 둘 곳 없음
-        if (depth >= maxDepth || candidateMoves.Count == 0) {
+        if (depth >= currentMaxDepth || candidateMoves.Count == 0) {
              return EvaluateBoard_Optimized(board); // 현재 상태 평가 점수 반환
         }
 
@@ -441,7 +466,7 @@ public static class MinimaxAIController
             float bestScore = float.MinValue;
             foreach (var move in candidateMoves) {
                 board[move.row, move.col] = GameManager.PlayerType.PlayerB; // 수 놓기
-                float score = DoMinimax(board, depth + 1, false, alpha, beta); // 상대 차례로 재귀 호출
+                float score = DoMinimax(board, depth + 1, false, alpha, beta, difficulty); // 상대 차례로 재귀 호출
                 board[move.row, move.col] = GameManager.PlayerType.None;    // 수 되돌리기 (Backtracking)
                 bestScore = Math.Max(bestScore, score);
                 alpha = Math.Max(alpha, bestScore); // 알파 값 갱신
@@ -452,7 +477,7 @@ public static class MinimaxAIController
             float bestScore = float.MaxValue;
             foreach (var move in candidateMoves) {
                 board[move.row, move.col] = GameManager.PlayerType.PlayerA; // 수 놓기
-                float score = DoMinimax(board, depth + 1, true, alpha, beta);  // AI 차례로 재귀 호출
+                float score = DoMinimax(board, depth + 1, true, alpha, beta, difficulty);  // AI 차례로 재귀 호출
                 board[move.row, move.col] = GameManager.PlayerType.None;     // 수 되돌리기
                 bestScore = Math.Min(bestScore, score);
                 beta = Math.Min(beta, bestScore); // 베타 값 갱신

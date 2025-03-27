@@ -69,7 +69,6 @@ public class GameManager : Singleton<GameManager>
             StartGame();
             _blockController?.GenerateBoard();
             _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
-            _gameUIController?.InitializeUserUI(); // 유저 UI 초기화
         }
         _canvas = GameObject.FindObjectOfType<Canvas>();
     }
@@ -178,13 +177,36 @@ public class GameManager : Singleton<GameManager>
         }
     }
     
+    private MinimaxAIController.DifficultyLevel ConvertTierToDifficulty(int tier)
+    {
+        // 티어 1 ~ 7 : Hard
+        if (tier >= 1 && tier <= 7)
+        {
+            return MinimaxAIController.DifficultyLevel.Hard;
+        }
+        // 티어 8 ~ 13 : Normal
+        else if (tier >= 8 && tier <= 13)
+        {
+            return MinimaxAIController.DifficultyLevel.Normal;
+        }
+        // 티어 14 ~ 18 (및 그 외 예외): Easy
+        else // (tier >= 14)
+        {
+            return MinimaxAIController.DifficultyLevel.Easy;
+        }
+    }
+    
     /// <summary>
     /// PlayerB(AI)의 이동: 최적의 수를 계산하여 돌을 놓고 결과를 처리
     /// (Activate if MiniMaxAIController has finished.)
     /// </summary>
     private void AIMove()
     {
-        var result = MinimaxAIController.GetBestMove(_board);
+        int currentTier = UserInformations.Instance.GetTier(); // 현재 유저 티어 가져오기
+        MinimaxAIController.DifficultyLevel difficulty = ConvertTierToDifficulty(currentTier); // 타입 확인
+        Debug.Log($"[AIMove] Current Tier: {currentTier}, AI Difficulty: {difficulty}");
+
+        var result = MinimaxAIController.GetBestMove(_board, difficulty);
         if (result.HasValue)
         {
             if (SetNewBoardValue(PlayerType.PlayerB, result.Value.row, result.Value.col))
