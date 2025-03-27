@@ -110,11 +110,16 @@ public class ReplayManager : MonoBehaviour
         _blocks = new ReplayBlock[boardSize, boardSize];
 
         // boardImage의 RectTransform에서 보드의 사각 영역을 가져옵니다.
-        Rect boardRect = boardImage.rectTransform.rect;
+        RectTransform boardRectTransform = boardImage.rectTransform;
+        boardRectTransform.sizeDelta = new Vector2(970f, 970f);
+        
+        Vector2 boardSizePixels = boardImage.rectTransform.sizeDelta;
+        
         // 셀의 크기는 보드의 너비를 boardSize로 나눈 값
-        float cellSize = boardRect.width / boardSize;
+        float cellSize = boardSizePixels.x / boardSize;
+        
         // 보드 좌측 하단 위치 (local space)
-        Vector2 boardOrigin = new Vector2(boardRect.xMin, boardRect.yMin);
+        Vector2 boardOrigin = -boardSizePixels / 2f;
 
         // 각 셀(블록) 생성
         for (int r = 0; r < boardSize; r++)
@@ -122,7 +127,11 @@ public class ReplayManager : MonoBehaviour
             for (int c = 0; c < boardSize; c++)
             {
                 // 해당 셀의 local position 계산 (보드의 좌측 하단을 기준)
-                Vector3 localPos = new Vector3(boardOrigin.x + cellSize * (c + 0.5f), boardOrigin.y + cellSize * (r + 0.5f), 0);
+                Vector3 localPos = new Vector3(
+                    boardOrigin.x + cellSize * c + cellSize / 2f,
+                    boardOrigin.y + cellSize * r + cellSize / 2f,
+                    0);
+                
                 // local position을 world position으로 변환 (boardImage의 RectTransform을 기준으로)
                 Vector3 worldPos = boardImage.rectTransform.TransformPoint(localPos);
 
