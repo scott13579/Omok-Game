@@ -214,7 +214,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f8a4e010305d014b80daa0591ec5114, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  audioManager: {fileID: 3296583503593539430}
   clickSound: {fileID: 0}
   BGMHandleRectTransform: {fileID: 5915647013287320950}
   SFXHandleRectTransform: {fileID: 7535031491896428796}
@@ -603,7 +602,6 @@ GameObject:
   - component: {fileID: 7317350703631881369}
   - component: {fileID: 2990483132307699083}
   - component: {fileID: 812697257781381279}
-  - component: {fileID: 3296583503593539430}
   m_Layer: 5
   m_Name: Settings Panel_syr
   m_TagString: Untagged
@@ -689,7 +687,7 @@ AudioSource:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6481753794387167168}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
@@ -778,19 +776,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &3296583503593539430
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6481753794387167168}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd696b05e9f13bd43942eca3f03a19dd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  bgmClip: {fileID: 8300000, guid: 19f89c6e740e7447f9e12a8310d3e973, type: 3}
 --- !u!1 &6513910789646274744
 GameObject:
   m_ObjectHideFlags: 0
