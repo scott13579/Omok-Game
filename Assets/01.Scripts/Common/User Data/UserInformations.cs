@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -26,6 +27,7 @@ public class UserInformations : Singleton<UserInformations>
 {
     private string _currentUserId;
     private UserData _currentUserData;
+    private const int MaxGameRecords = 15;
 
     /// <summary>
     /// 로그인 시 유저 데이터 초기화
@@ -43,6 +45,7 @@ public class UserInformations : Singleton<UserInformations>
             var wrapper = JsonUtility.FromJson<GameRecordsWrapper>(_currentUserData.gameRecordsJson);
             _currentUserData.gameRecords = wrapper.ToDictionary();
             _currentUserData.gameResults = wrapper.ToResultsDictionary();
+            TrimGameRecords();
         }
         else
         {
@@ -125,11 +128,16 @@ public class UserInformations : Singleton<UserInformations>
         if (string.IsNullOrEmpty(_currentUserId)) return -1;
         
         int gameCount = _currentUserData.gameRecords.Count + 1;
+
+        Debug.Log($"새 게임 시작: {gameCount} (호출자: {new System.Diagnostics.StackTrace().GetFrame(1).GetMethod().Name})");        
         
         _currentUserData.gameRecords[gameCount] = new List<MoveData>();
+
+        TrimGameRecords();
+        
         return gameCount;
     }
-
+    
     /// <summary>
     /// 플레이어의 수를 저장하는 함수
     /// </summary>
@@ -149,6 +157,7 @@ public class UserInformations : Singleton<UserInformations>
     public void SaveUserData(int gameCount, GameManager.GameResult gameResult)
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
+        Debug.Log($"게임 저장 : {gameCount}, 결과 : {gameResult}");
 
         _currentUserData.gameResults[gameCount] = gameResult; // 승패 저장
         
@@ -235,6 +244,20 @@ public class UserInformations : Singleton<UserInformations>
         _currentUserId = "";
         _currentUserData = null;
     }
+    
+    /// <summary>
+    /// 게임 기록을 15판으로 제한
+    /// </summary>
+    private void TrimGameRecords()
+    {
+        while (_currentUserData.gameRecords.Count > MaxGameRecords)
+        {
+            int minGameCount = _currentUserData.gameRecords.Keys.Min();
+            _currentUserData.gameRecords.Remove(minGameCount);
+            _currentUserData.gameResults.Remove(minGameCount);
+        }
+    }
+
     
     protected override void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {

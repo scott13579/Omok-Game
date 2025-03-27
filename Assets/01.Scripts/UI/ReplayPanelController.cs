@@ -21,9 +21,13 @@ public class ReplayPanelController : PanelController
 
     private void Start()
     {
+        Debug.Log("리플레이 컨트롤러 호출");
+        
        // 게임 수만큼 ReplayItem 생성
        int gameCount = UserInformations.Instance.GetGameCount();
-       for (int i = 1; i <= gameCount; i++)
+       Debug.Log($"총 게임 수 : {gameCount}");
+       
+       for (int i = gameCount; i >= 1; i--)
        {
            GameManager.GameResult result = UserInformations.Instance.GetGameResult(i);
            string resultString = result switch
