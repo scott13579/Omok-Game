@@ -89,12 +89,12 @@ public class GameManager : Singleton<GameManager>
         SceneManager.LoadScene("Main_KWS");
     }
 
-    public void OpenConfirmPanel(string message, Action onConfirmButtonClick)
+    public void OpenConfirmPanel(string message, Action onConfirmButtonClick, Action onCancelButtonClick = null)
     {
         if (_canvas != null)
         {
             var panel = Instantiate(confirmPanel, _canvas.transform);
-            panel.GetComponent<ConfirmPanelController>().Show(message, onConfirmButtonClick);
+            panel.GetComponent<ConfirmPanelController>().Show(message, onConfirmButtonClick, onCancelButtonClick);
         }
     }
 

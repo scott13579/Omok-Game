@@ -110,18 +110,28 @@ public class GameUIController : MonoBehaviour
     public void OnClickBackButton()
     {
         _tierManager = FindObjectOfType<TierManager>();
+        var timer = FindObjectOfType<GoyaTimer>();
+    
         if (GameManager.Instance == null)
         {
             Debug.LogError("GameManager.Instance가 null입니다!");
             return;
         }
 
-        GameManager.Instance.OpenConfirmPanel("게임을 기권하시겠습니까?", () =>
-        {
-            _tierManager.ShowGameOverScreen(GameManager.GameResult.Lose, () =>
+        timer?.PauseTimer(); // 타이머 일시 정지
+
+        GameManager.Instance.OpenConfirmPanel(
+            "게임을 기권하시겠습니까?",
+            onConfirmButtonClick: () =>
             {
-                GameManager.Instance.ChangeToMainScene();
+                _tierManager.ShowGameOverScreen(GameManager.GameResult.Lose, () =>
+                {
+                    GameManager.Instance.ChangeToMainScene();
+                });
+            },
+            onCancelButtonClick: () =>
+            {
+                timer?.StartTimer(); // 취소 시 타이머 재시작
             });
-        });
     }
 }
