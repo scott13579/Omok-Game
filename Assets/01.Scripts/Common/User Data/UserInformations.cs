@@ -28,8 +28,7 @@ public class UserInformations : Singleton<UserInformations>
 {
     private string _currentUserId;
     private const int MaxGameRecords = 15;
-
-    public UserData currentUserData;
+    private UserData _currentUserData;
     
     /// <summary>
     /// 로그인 시 유저 데이터 초기화
@@ -39,34 +38,35 @@ public class UserInformations : Singleton<UserInformations>
     public void InitalizeUser(string id, UserData data)
     {
         _currentUserId = id;
-        currentUserData = data;
+        _currentUserData = data;
         
         // JSON에서 딕셔너리 로드
-        if (!string.IsNullOrEmpty(currentUserData.gameRecordsJson))
+        if (!string.IsNullOrEmpty(_currentUserData.gameRecordsJson))
         {
-            var wrapper = JsonUtility.FromJson<GameRecordsWrapper>(currentUserData.gameRecordsJson);
-            currentUserData.gameRecords = wrapper.ToDictionary();
-            currentUserData.gameResults = wrapper.ToResultsDictionary();
-            Debug.Log($"로드 후 게임 수: {currentUserData.gameRecords.Count}, 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+            var wrapper = JsonUtility.FromJson<GameRecordsWrapper>(_currentUserData.gameRecordsJson);
+            _currentUserData.gameRecords = wrapper.ToDictionary();
+            _currentUserData.gameResults = wrapper.ToResultsDictionary();
+            Debug.Log($"로드 후 게임 수: {_currentUserData.gameRecords.Count}, 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
             TrimGameRecords();
         }
         else
         {
-            currentUserData.gameRecords = new Dictionary<int, List<MoveData>>();
-            currentUserData.gameResults = new Dictionary<int, GameManager.GameResult>();
+            _currentUserData.gameRecords = new Dictionary<int, List<MoveData>>();
+            _currentUserData.gameResults = new Dictionary<int, GameManager.GameResult>();
             Debug.Log("gameRecordsJson 없음 - 새 딕셔너리 생성");
         }
     }
     
-    public int GetCoin() => currentUserData.coin;
-    public int GetScore() => currentUserData.score;
-    public int GetTier() => currentUserData.tier;
-    public int GetGameCount() => currentUserData.gameRecords.Count;
-    public bool IsPlayBGM() => currentUserData.isPlayBGM;
-    public bool IsPlaySFX() => currentUserData.isPlaySFX;
-    public string GetUserName() => currentUserData.userNickname;
+    public int GetCoin() => _currentUserData.coin;
+    public int GetScore() => _currentUserData.score;
+    public int GetTier() => _currentUserData.tier;
+    public int GetGameCount() => _currentUserData.gameRecords.Count;
+    public bool IsPlayBGM() => _currentUserData.isPlayBGM;
+    public bool IsPlaySFX() => _currentUserData.isPlaySFX;
+    public string GetUserName() => _currentUserData.userNickname;
     public string GetUserId() => _currentUserId;
-    public string GetUserProfileImageId() => currentUserData.profileImageId;
+    public string GetUserProfileImageId() => _currentUserData.profileImageId;
+    public IReadOnlyDictionary<int, List<MoveData>> GetAllGameRecords() => _currentUserData.gameRecords;
 
     /// <summary>
     /// 유저 점수, 급수 업데이트
@@ -77,10 +77,10 @@ public class UserInformations : Singleton<UserInformations>
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
         
-        currentUserData.score = scoreChanged;
-        currentUserData.tier = tierChanged;
+        _currentUserData.score = scoreChanged;
+        _currentUserData.tier = tierChanged;
         
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
 
@@ -92,9 +92,9 @@ public class UserInformations : Singleton<UserInformations>
     {
         if (string.IsNullOrEmpty(_currentUserId)) return;
         
-        currentUserData.coin += coinChanged;
+        _currentUserData.coin += coinChanged;
         
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
 
@@ -105,9 +105,9 @@ public class UserInformations : Singleton<UserInformations>
     
     public void UpdateUserBGMData(bool isPlayBGM)
     {
-        currentUserData.isPlayBGM = isPlayBGM;
+        _currentUserData.isPlayBGM = isPlayBGM;
         
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
     
@@ -117,9 +117,9 @@ public class UserInformations : Singleton<UserInformations>
     /// <param name="isPlaySFX"></param>
     public void UpdateUserSFXData(bool isPlaySFX)
     {
-        currentUserData.isPlaySFX = isPlaySFX;
+        _currentUserData.isPlaySFX = isPlaySFX;
         
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
     
@@ -130,17 +130,17 @@ public class UserInformations : Singleton<UserInformations>
     public int StartNewGame()
     {
         if (string.IsNullOrEmpty(_currentUserId)) return -1;
-        Debug.Log($"StartNewGame 시작 - 현재 기록 수: {currentUserData.gameRecords.Count}, 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+        Debug.Log($"StartNewGame 시작 - 현재 기록 수: {_currentUserData.gameRecords.Count}, 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
         
-        int gameCount = currentUserData.gameRecords.Keys.Any() ? currentUserData.gameRecords.Keys.Max() + 1 : 1;
-        currentUserData.gameRecords[gameCount] = new List<MoveData>();
-        Debug.Log($"새 게임 추가 후 - 게임 번호: {gameCount}, 기록 수: {currentUserData.gameRecords.Count}, 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+        int gameCount = _currentUserData.gameRecords.Keys.Any() ? _currentUserData.gameRecords.Keys.Max() + 1 : 1;
+        _currentUserData.gameRecords[gameCount] = new List<MoveData>();
+        Debug.Log($"새 게임 추가 후 - 게임 번호: {gameCount}, 기록 수: {_currentUserData.gameRecords.Count}, 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
         
         TrimGameRecords();
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
         
-        Debug.Log($"StartNewGame 종료 - 저장 후 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+        Debug.Log($"StartNewGame 종료 - 저장 후 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
         return gameCount;
     }
     
@@ -151,9 +151,9 @@ public class UserInformations : Singleton<UserInformations>
     /// <param name="moveData">플레이어 타입, 돌 좌표</param>
     public void RecordMove(int gameCount, MoveData moveData)
     {
-        if (currentUserData.gameRecords.ContainsKey(gameCount))
+        if (_currentUserData.gameRecords.ContainsKey(gameCount))
         {
-            currentUserData.gameRecords[gameCount].Add(moveData);
+            _currentUserData.gameRecords[gameCount].Add(moveData);
         }
     }
     
@@ -165,12 +165,12 @@ public class UserInformations : Singleton<UserInformations>
         if (string.IsNullOrEmpty(_currentUserId)) return;
         Debug.Log($"게임 저장 : {gameCount}, 결과 : {gameResult}");
 
-        currentUserData.gameResults[gameCount] = gameResult; // 승패 저장
+        _currentUserData.gameResults[gameCount] = gameResult; // 승패 저장
         
-        currentUserData.gameRecordsJson = JsonUtility.ToJson
-            (new GameRecordsWrapper(currentUserData.gameRecords, currentUserData.gameResults));
+        _currentUserData.gameRecordsJson = JsonUtility.ToJson
+            (new GameRecordsWrapper(_currentUserData.gameRecords, _currentUserData.gameResults));
         
-        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(currentUserData));
+        PlayerPrefs.SetString(_currentUserId, JsonUtility.ToJson(_currentUserData));
         PlayerPrefs.Save();
     }
     
@@ -181,7 +181,7 @@ public class UserInformations : Singleton<UserInformations>
     /// <returns>플레이어의 수</returns>
     public List<MoveData> GetGameRecord(int gameCount)
     {
-        return currentUserData.gameRecords.ContainsKey(gameCount) ? currentUserData.gameRecords[gameCount] : null;
+        return _currentUserData.gameRecords.ContainsKey(gameCount) ? _currentUserData.gameRecords[gameCount] : null;
     }
 
     /// <summary>
@@ -191,8 +191,8 @@ public class UserInformations : Singleton<UserInformations>
     /// <returns>승패 결과</returns>
     public GameManager.GameResult GetGameResult(int gameCount)
     {
-        return currentUserData.gameResults.ContainsKey(gameCount) 
-            ? currentUserData.gameResults[gameCount] : GameManager.GameResult.None;
+        return _currentUserData.gameResults.ContainsKey(gameCount) 
+            ? _currentUserData.gameResults[gameCount] : GameManager.GameResult.None;
     }
 
     // 직렬화를 위한 래퍼 클래스
@@ -248,7 +248,7 @@ public class UserInformations : Singleton<UserInformations>
     public void Clear()
     {
         _currentUserId = "";
-        currentUserData = null;
+        _currentUserData = null;
     }
     
     /// <summary>
@@ -256,16 +256,16 @@ public class UserInformations : Singleton<UserInformations>
     /// </summary>
     private void TrimGameRecords()
     {
-        Debug.Log($"TrimGameRecords 호출 - 현재 게임 수: {currentUserData.gameRecords.Count}, 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
-        while (currentUserData.gameRecords.Count > MaxGameRecords)
+        Debug.Log($"TrimGameRecords 호출 - 현재 게임 수: {_currentUserData.gameRecords.Count}, 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+        while (_currentUserData.gameRecords.Count > MaxGameRecords)
         {
-            int minGameCount = currentUserData.gameRecords.Keys.Min();
+            int minGameCount = _currentUserData.gameRecords.Keys.Min();
             Debug.Log($"삭제: Game {minGameCount}");
-            currentUserData.gameRecords.Remove(minGameCount);
-            currentUserData.gameResults.Remove(minGameCount);
+            _currentUserData.gameRecords.Remove(minGameCount);
+            _currentUserData.gameResults.Remove(minGameCount);
         }
-        currentUserData.gameRecordsJson = JsonUtility.ToJson(new GameRecordsWrapper(currentUserData.gameRecords, currentUserData.gameResults));
-        Debug.Log($"TrimGameRecords 종료 - 남은 게임 수: {currentUserData.gameRecords.Count}, 키: {string.Join(", ", currentUserData.gameRecords.Keys.OrderBy(k => k))}");
+        _currentUserData.gameRecordsJson = JsonUtility.ToJson(new GameRecordsWrapper(_currentUserData.gameRecords, _currentUserData.gameResults));
+        Debug.Log($"TrimGameRecords 종료 - 남은 게임 수: {_currentUserData.gameRecords.Count}, 키: {string.Join(", ", _currentUserData.gameRecords.Keys.OrderBy(k => k))}");
     }
 
     

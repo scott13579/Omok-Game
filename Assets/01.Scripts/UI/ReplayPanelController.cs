@@ -26,7 +26,7 @@ public class ReplayPanelController : PanelController
         ClearContent();
         
        // 게임 수만큼 ReplayItem 생성
-       var gameRecords = UserInformations.Instance.currentUserData.gameRecords;
+       var gameRecords = UserInformations.Instance.GetAllGameRecords();
        
        Debug.Log($"총 게임 수: {gameRecords.Count}, 키: {string.Join(", ", gameRecords.Keys.OrderBy(k => k))}");
 
