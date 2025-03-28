@@ -46,7 +46,7 @@ public class MainPanelController : MonoBehaviour
     {
         var user = UserInformations.Instance;
         nicknameText.text = user.GetUserName();
-        tierText.text = $"Tier {user.GetTier()}"; // 혹은 사용자 포맷
+        tierText.text = $"{user.GetTier()}급"; // 혹은 사용자 포맷
         _selectedProfileId = user.GetUserProfileImageId();
         
         Sprite sprite = Resources.Load<Sprite>($"Profiles/{_selectedProfileId}");

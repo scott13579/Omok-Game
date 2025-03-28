@@ -2918,6 +2918,7 @@ MonoBehaviour:
   canvasGroupB: {fileID: 1206738860}
   nicknameText: {fileID: 241782962}
   tierText: {fileID: 461076901}
+  aiDifficultyText: {fileID: 1976502073}
 --- !u!1 &1274999609
 GameObject:
   m_ObjectHideFlags: 0
@@ -5073,9 +5074,6 @@ MonoBehaviour:
   coinCount: 0
   settingsPanel: {fileID: 0}
   confirmPanel: {fileID: 0}
-  signinPanel: {fileID: 0}
-  signupPanel: {fileID: 0}
-  replayPanel: {fileID: 0}
 --- !u!4 &1874258265
 Transform:
   m_ObjectHideFlags: 0

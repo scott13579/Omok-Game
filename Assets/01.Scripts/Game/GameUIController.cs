@@ -10,6 +10,7 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroupB;
     [SerializeField] private TMP_Text nicknameText;
     [SerializeField] private TMP_Text tierText;
+    [SerializeField] private TMP_Text aiDifficultyText;
     //[SerializeField] private CanvasGroup gameOverButton;
     
     private TierManager _tierManager;
@@ -29,8 +30,24 @@ public class GameUIController : MonoBehaviour
     public void InitializeUserUI()
     {
         var user = UserInformations.Instance;
+        int tier = user.GetTier();
+    
         nicknameText.text = user.GetUserName();
-        tierText.text = $"Tier {user.GetTier()}";
+        tierText.text = $"{tier}급";
+
+        // 티어에 따라 AI 난이도 텍스트 설정
+        if (tier >= 1 && tier <= 7)
+        {
+            aiDifficultyText.text = "고급";
+        }
+        else if (tier >= 8 && tier <= 13)
+        {
+            aiDifficultyText.text = "중급";
+        }
+        else if (tier >= 14 && tier <= 18)
+        {
+            aiDifficultyText.text = "초급";
+        }
     }
     
     public void SetGameUIMode(GameUIMode mode)
