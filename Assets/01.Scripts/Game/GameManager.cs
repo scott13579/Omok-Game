@@ -69,6 +69,7 @@ public class GameManager : Singleton<GameManager>
             StartGame();
             _blockController?.GenerateBoard();
             _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnA);
+            _gameUIController?.InitializeUserUI();
         }
         _canvas = GameObject.FindObjectOfType<Canvas>();
     }

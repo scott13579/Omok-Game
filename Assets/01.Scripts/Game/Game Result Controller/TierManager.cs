@@ -25,7 +25,7 @@ public class TierManager : MonoBehaviour
     /// <summary>
     /// BC에서 게임 종료 시 매개변수로 게임 결과 값을 받아 게임 종료 화면 생성
     /// </summary>
-    public void ShowGameOverScreen(GameManager.GameResult gameResult)
+    public void ShowGameOverScreen(GameManager.GameResult gameResult, Action onGameOver = null)
     {
         GameObject gameResultPanel = Instantiate(gameResultPanelPrefab, canvas.transform);
         _gameResultPanelController = gameResultPanel.GetComponent<GameResultPanelController>();

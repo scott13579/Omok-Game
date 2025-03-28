@@ -11,6 +11,8 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private TMP_Text nicknameText;
     [SerializeField] private TMP_Text tierText;
     //[SerializeField] private CanvasGroup gameOverButton;
+    
+    private TierManager _tierManager;
 
     public enum GameUIMode
     {
@@ -90,6 +92,7 @@ public class GameUIController : MonoBehaviour
     
     public void OnClickBackButton()
     {
+        _tierManager = FindObjectOfType<TierManager>();
         if (GameManager.Instance == null)
         {
             Debug.LogError("GameManager.Instance가 null입니다!");
@@ -98,7 +101,10 @@ public class GameUIController : MonoBehaviour
 
         GameManager.Instance.OpenConfirmPanel("게임을 기권하시겠습니까?", () =>
         {
-            GameManager.Instance.ChangeToMainScene();
+            _tierManager.ShowGameOverScreen(GameManager.GameResult.Lose, () =>
+            {
+                GameManager.Instance.ChangeToMainScene();
+            });
         });
     }
 }
