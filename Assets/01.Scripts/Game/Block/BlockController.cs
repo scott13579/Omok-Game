@@ -111,22 +111,6 @@ public class BlockController : MonoBehaviour
             {
                 Debug.LogError($"Block at row {row} col {col} is null");
             }
-            // if (_blocks[row, col] != null)
-            // {
-            //     _blocks[row, col].SetMarker(markerType);
-            //
-            //     if (_board != null)
-            //     {
-            //         _board[row, col] = markerType;
-            //     }
-            // }
-            // else
-            // {
-            //     Debug.LogError($"Block at [{row}, {col} is null]");
-            // }
-
-            // _blocks[row, col].SetMarker(markerType);
-            // _board[row, col] = markerType;
         }
         else
         {

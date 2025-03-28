@@ -20,8 +20,6 @@ public class Block : MonoBehaviour, IPointerClickHandler
     public event OnBlockClicked _onBlockClicked;
 
     public bool isForbidden = false;
-    public GameObject childImageObject;
-    
     
     // 각 블록의 좌표
     public int row;
@@ -182,11 +180,5 @@ public class Block : MonoBehaviour, IPointerClickHandler
         {
             SetIndicatorTransparency(0f);
         }
-    }
-    
-    // BlockController 참조 설정 (필요한 경우)
-    public void SetController(BlockController controller)
-    {
-        _blockController = controller;
     }
 }
