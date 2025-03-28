@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using Random = System.Random;
 
 /// <summary>
 /// Minimax 알고리즘과 알파-베타 가지치기를 사용하여 오목 AI의 최적 수를 계산하는 정적 클래스입니다.
@@ -8,6 +10,8 @@ using System.Linq;
 public static class MinimaxAIController
 {
     private static Random random = new Random();
+    
+    # region 난이도 설정
     private static int GetMaxDepth(DifficultyLevel difficulty)
     {
         switch (difficulty)
@@ -28,6 +32,21 @@ public static class MinimaxAIController
         Normal,
         Hard
     }
+    
+    /// <summary>
+    /// 난이도별 실수 확률 반환 (새로 추가 또는 수정)
+    /// </summary>
+    private static float GetMistakeProbability(DifficultyLevel difficulty)
+    {
+        switch (difficulty)
+        {
+            case DifficultyLevel.Easy:   return 0.4f; // 쉬움: 40% 확률로 실수
+            case DifficultyLevel.Normal: return 0.2f; // 보통: 20% 확률로 실수
+            case DifficultyLevel.Hard:   return 0.03f; // 어려움: 3% 확률로 실수
+            default: return 0.1f;
+        }
+    }
+    #endregion
 
     #region 가중치 정의
     // --- 연속 패턴 가중치 ---
@@ -121,72 +140,109 @@ public static class MinimaxAIController
     /// <summary>
     /// Minimax 알고리즘을 사용하여 최적의 수를 찾아 반환합니다. (제한된 후보 수 탐색 적용)
     /// </summary>
+    // MinimaxAIController.cs 내부
+
+    /// <summary>
+    /// Minimax 알고리즘을 사용하여 최적의 수를 찾아 반환합니다.
+    /// (이동 순서 최적화, 제한된 후보 수 탐색, 실수 확률 적용됨)
+    /// </summary>
+    /// <param name="board">현재 게임 보드</param>
+    /// <param name="difficulty">설정된 AI 난이도</param>
+    /// <returns>AI가 둘 최적의 위치 (row, col) 또는 null</returns>
     public static (int row, int col)? GetBestMove(GameManager.PlayerType[,] board, DifficultyLevel difficulty)
     {
+        // 1. 후보 수 생성
         var candidateMovesList = GetCandidateMoves(board).ToList();
-        if (candidateMovesList.Count == 0) return null;
+        if (candidateMovesList.Count == 0)
+        {
+            UnityEngine.Debug.LogWarning("[GetBestMove] No candidate moves found.");
+            return null; // 둘 곳이 없으면 null 반환
+        }
 
-        // 이동 순서 최적화: 후보 수를 평가하여 점수가 높은 순으로 정렬
+        // 2. 이동 순서 최적화 (Move Ordering)
         var scoredMoves = new List<(float score, (int row, int col) move)>();
         foreach (var move in candidateMovesList)
         {
             board[move.row, move.col] = GameManager.PlayerType.PlayerB;
-            float quickScore = EvaluateBoard_Optimized(board); // 현재 상태 평가
+            float quickScore = EvaluateBoard_Optimized(board); // 간단 평가
             board[move.row, move.col] = GameManager.PlayerType.None;
             scoredMoves.Add((quickScore, move));
         }
+        // 점수 높은 순으로 정렬
         var orderedCandidateMoves = scoredMoves.OrderByDescending(m => m.score).Select(m => m.move).ToList();
 
-        // --- 제한된 후보 수 탐색 (Limited Candidate Search) ---
-        // 상위 N개의 후보 수만 깊은 탐색 대상으로 선정
+        // 3. 제한된 후보 수 선택 (Limited Candidate Search)
         int maxCandidatesToExploreDeeply;
         switch (difficulty)
         {
-            case DifficultyLevel.Easy: maxCandidatesToExploreDeeply = 3; break;   // 쉬움: 상위 3개
-            case DifficultyLevel.Normal: maxCandidatesToExploreDeeply = 6; break; // 보통: 상위 6개
-            case DifficultyLevel.Hard: maxCandidatesToExploreDeeply = 9; break;   // 어려움: 상위 9개
-            default: maxCandidatesToExploreDeeply = 6; break;                     // 기본값
+            case DifficultyLevel.Easy: maxCandidatesToExploreDeeply = 3; break;
+            case DifficultyLevel.Normal: maxCandidatesToExploreDeeply = 5; break;
+            case DifficultyLevel.Hard: maxCandidatesToExploreDeeply = 9; break;
+            default: maxCandidatesToExploreDeeply = 5; break;
         }
         var topCandidates = orderedCandidateMoves.Take(maxCandidatesToExploreDeeply).ToList();
-        // ----------------------------------------------------
+        // 안전 장치: 탐색할 후보가 없으면 최소 1개는 포함 (매우 드문 경우)
+        if (!topCandidates.Any() && orderedCandidateMoves.Any()) { topCandidates.Add(orderedCandidateMoves.First()); }
+        if (!topCandidates.Any() && candidateMovesList.Any()) { topCandidates.Add(candidateMovesList.First()); }
+        if (!topCandidates.Any()) // 그래도 없으면 둘 곳이 없는 것
+        {
+            UnityEngine.Debug.LogWarning("[GetBestMove] No candidates left after filtering.");
+             return candidateMovesList.Any() ? candidateMovesList[random.Next(candidateMovesList.Count)] : null; // 최후의 랜덤 선택 또는 null
+        }
 
+
+        // 4. Minimax 탐색 수행 (상위 N개 후보에 대해)
         float bestScore = float.MinValue;
-        List<(int row, int col)> bestMoves = new List<(int row, int col)>();
+        List<(int row, int col)> bestMoves = new List<(int row, int col)>(); // 최고 점수 받은 수 목록
 
-        // 정렬된 후보 중 상위 N개에 대해서만 Minimax 탐색 수행
-        // foreach (var move in orderedCandidateMoves) // 기존 코드
-        foreach (var move in topCandidates) // 수정된 코드: 상위 N개만 탐색
+        foreach (var move in topCandidates)
         {
             board[move.row, move.col] = GameManager.PlayerType.PlayerB;
-            float score = DoMinimax(board, 0, false, float.MinValue, float.MaxValue,difficulty); // Minimax 시작
+            float score = DoMinimax(board, 0, false, float.MinValue, float.MaxValue, difficulty); // 깊이 0부터 시작
             board[move.row, move.col] = GameManager.PlayerType.None;
 
-            if (score > bestScore) {
+            if (score > bestScore)
+            {
                 bestScore = score;
                 bestMoves.Clear();
                 bestMoves.Add(move);
-            } else if (score == bestScore) {
+            }
+            else if (score == bestScore)
+            {
                 bestMoves.Add(move);
             }
         }
 
-        // 최고 점수를 받은 이동 중 하나를 무작위로 선택하여 반환
-        if (bestMoves.Count > 0) {
+        // 5. 실수 확률 적용
+        float mistakeProb = GetMistakeProbability(difficulty);
+        // 실수를 하고 && 후보 수가 1개를 초과하여 다른 수를 선택할 수 있을 때
+        if (random.NextDouble() < mistakeProb && candidateMovesList.Count > 1)
+        {
+            // 최선의 수가 아닌 다른 후보 수들의 목록을 만듭니다.
+            var otherMoves = candidateMovesList.Where(m => !bestMoves.Contains(m)).ToList();
+            if (otherMoves.Count > 0)
+            {
+                // 다른 수가 있다면, 그 중에서 무작위로 하나를 선택하여 반환 (실수!)
+                UnityEngine.Debug.Log($"[AI Mistake Triggered] Difficulty: {difficulty}, Choosing from {otherMoves.Count} other moves.");
+                return otherMoves[random.Next(otherMoves.Count)];
+            }
+            // 만약 다른 수가 없다면 (모든 후보가 최고 점수였다면), 실수를 하지 않고 아래 로직으로 진행합니다.
+        }
+
+        // 6. 최종 수 선택 (실수하지 않거나, 실수할 다른 수가 없을 때)
+        if (bestMoves.Count > 0)
+        {
+            // Minimax 탐색 결과, 최고 점수를 받은 후보 수(들) 중 하나를 무작위로 선택하여 반환합니다.
             return bestMoves[random.Next(bestMoves.Count)];
         }
-
-        // 만약 깊은 탐색 대상에서 좋은 수를 못 찾았거나 모든 후보가 깊은 탐색 대상이 아니었다면,
-        // 초기 평가 점수가 가장 높았던 수 중 하나를 선택 (안전 장치)
-        if (orderedCandidateMoves.Count > 0)
+        else
         {
-             // 최고 점수 후보 중 아직 bestMoves에 없는 첫 번째 수를 반환하거나, 그냥 첫번째 수를 반환
-             var fallbackMove = orderedCandidateMoves.First(); // 가장 좋아보였던 첫 수
-             // 좀 더 정교하게 하려면, DoMinimax 점수와 초기 평가 점수를 비교하는 로직 추가 가능
-             return fallbackMove;
+            // Fallback: 깊은 탐색에서 유효한 최고 점수 수를 찾지 못한 경우 (매우 드묾).
+            // 초기 이동 순서 정렬에서 가장 점수가 높았던 수를 반환합니다.
+            Debug.Log("[GetBestMove] No best move found from deep search, using fallback (highest quick score).");
+            return orderedCandidateMoves.Any() ? orderedCandidateMoves.First()
+                 : (candidateMovesList.Any() ? candidateMovesList.First() : null); // 최후의 안전 장치
         }
-
-        // 여기까지 오면 둘 곳이 없는 경우 (이론상 candidateMovesList.Count == 0에서 걸러짐)
-        return null;
     }
 
     // ... (DoMinimax 및 다른 함수들) ...
