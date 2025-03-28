@@ -32,7 +32,7 @@ public class ReplayManager : MonoBehaviour
     {
         var user = UserInformations.Instance;
         nicknameText.text = user.GetUserName();
-        tierText.text = $"Tier {user.GetTier()}";
+        tierText.text = $"{user.GetTier()}급";
     }
     
     public void StartReplay(int gameCount)
