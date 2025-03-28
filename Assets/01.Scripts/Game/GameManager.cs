@@ -151,29 +151,29 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            // case TurnType.PlayerB:
-            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     // AI 턴에는 사용자 입력 비활성화
-            //     _blockController.OnBlockClickedDelegate = null;
-            //     // 약간의 지연 후 AI 이동 실행
-            //     Invoke("AIMove", 0.5f);
-            //     break;
-            
             case TurnType.PlayerB:
                 _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                _blockController.OnBlockClickedDelegate = (row, col) =>
-                {
-                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-                    {
-                        var result = CheckGameResult();
-                        if (result == GameResult.None)
-                        {
-                            SetTurn(TurnType.PlayerA);
-                        }
-                        else EndGame(result);
-                    }
-                };
+                // AI 턴에는 사용자 입력 비활성화
+                _blockController.OnBlockClickedDelegate = null;
+                // 약간의 지연 후 AI 이동 실행
+                Invoke("AIMove", 0.5f);
                 break;
+            
+            // case TurnType.PlayerB:
+            //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+            //     _blockController.OnBlockClickedDelegate = (row, col) =>
+            //     {
+            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+            //         {
+            //             var result = CheckGameResult();
+            //             if (result == GameResult.None)
+            //             {
+            //                 SetTurn(TurnType.PlayerA);
+            //             }
+            //             else EndGame(result);
+            //         }
+            //     };
+            //     break;
         }
     }
     
