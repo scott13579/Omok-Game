@@ -151,29 +151,29 @@ public class GameManager : Singleton<GameManager>
                 };
                 break;
 
-            case TurnType.PlayerB:
-                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-                // AI 턴에는 사용자 입력 비활성화
-                _blockController.OnBlockClickedDelegate = null;
-                // 약간의 지연 후 AI 이동 실행
-                Invoke("AIMove", 0.5f);
-                break;
-            
             // case TurnType.PlayerB:
             //     _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
-            //     _blockController.OnBlockClickedDelegate = (row, col) =>
-            //     {
-            //         if (SetNewBoardValue(PlayerType.PlayerB, row, col))
-            //         {
-            //             var result = CheckGameResult();
-            //             if (result == GameResult.None)
-            //             {
-            //                 SetTurn(TurnType.PlayerA);
-            //             }
-            //             else EndGame(result);
-            //         }
-            //     };
+            //     // AI 턴에는 사용자 입력 비활성화
+            //     _blockController.OnBlockClickedDelegate = null;
+            //     // 약간의 지연 후 AI 이동 실행
+            //     Invoke("AIMove", 0.5f);
             //     break;
+            
+            case TurnType.PlayerB:
+                _gameUIController?.SetGameUIMode(GameUIController.GameUIMode.TurnB);
+                _blockController.OnBlockClickedDelegate = (row, col) =>
+                {
+                    if (SetNewBoardValue(PlayerType.PlayerB, row, col))
+                    {
+                        var result = CheckGameResult();
+                        if (result == GameResult.None)
+                        {
+                            SetTurn(TurnType.PlayerA);
+                        }
+                        else EndGame(result);
+                    }
+                };
+                break;
         }
     }
     
@@ -245,26 +245,38 @@ public class GameManager : Singleton<GameManager>
         if (playerType == PlayerType.PlayerA)
         {
             _board[row, col] = playerType;
-            if (IsOverlineAt(playerType, row, col))
+
+            // 5목이면 금수 예외로 인정
+            if (IsFiveInARow(playerType, row, col))
             {
-                Debug.Log($"[SetNewBoardValue] 장목 금수입니다. {row}, {col}");
-                _board[row, col] = PlayerType.None;
-                return false;
+                Debug.Log($"[SetNewBoardValue] 금수지만 5목이므로 허용: {row}, {col}");
+                // 그대로 착수 허용
             }
-            if (CheckDoubleThree(playerType, row, col))
+            else
             {
-                Debug.Log($"[SetNewBoardValue] 33금수입니다. {row}, {col}");
-                _board[row, col] = PlayerType.None;
-                return false;
+                // 일반 금수 검사
+                if (IsOverlineAt(playerType, row, col))
+                {
+                    Debug.Log($"[SetNewBoardValue] 장목 금수입니다. {row}, {col}");
+                    _board[row, col] = PlayerType.None;
+                    return false;
+                }
+                if (CheckDoubleThree(playerType, row, col))
+                {
+                    Debug.Log($"[SetNewBoardValue] 33금수입니다. {row}, {col}");
+                    _board[row, col] = PlayerType.None;
+                    return false;
+                }
+                if (CheckDoubleFour(playerType, row, col))
+                {
+                    Debug.Log($"[SetNewBoardValue] 44금수입니다. {row}, {col}");
+                    _board[row, col] = PlayerType.None;
+                    return false;
+                }
             }
-            if (CheckDoubleFour(playerType, row, col))
-            {
-                Debug.Log($"[SetNewBoardValue] 44금수입니다. {row}, {col}");
-                _board[row, col] = PlayerType.None;
-                return false;
-            }
-            _board[row, col] = PlayerType.None; // 임시 돌 제거
+            _board[row, col] = PlayerType.None; // 임시 제거
         }
+
 
         _board[row, col] = playerType;
         _blockController.PlaceMarker(
@@ -490,16 +502,27 @@ public class GameManager : Singleton<GameManager>
         bool isForbidden = false;
         if (playerType == PlayerType.PlayerA)
         {
+            _board[row, col] = playerType;
+
+            // 오목이면 금수 예외
+            if (IsFiveInARow(playerType, row, col))
+            {
+                _board[row, col] = PlayerType.None;
+                return false;
+            }
+
             bool overline = IsOverlineAt(playerType, row, col);
             bool doubleThree = CheckDoubleThree(playerType, row, col);
             bool doubleFour = CheckDoubleFour(playerType, row, col);
 
-            if (isForbidden = overline || doubleThree || doubleFour)
+            isForbidden = overline || doubleThree || doubleFour;
+    
+            if (isForbidden)
             {
                 Debug.Log($"[금수 검사] ({row},{col}) → 장목: {overline}, 33: {doubleThree}, 44: {doubleFour}");
             }
 
-            isForbidden = overline || doubleThree || doubleFour;
+            _board[row, col] = PlayerType.None;
         }
 
         _board[row, col] = PlayerType.None;
@@ -671,6 +694,22 @@ public class GameManager : Singleton<GameManager>
         }
         return totalCount >= 2;
     }
+    
+    // 오목 시 금수 무시
+    private bool IsFiveInARow(PlayerType playerType, int row, int col)
+    {
+        int[][] directions = Directions;
+        foreach (var dir in directions)
+        {
+            int count = 1; // 현재 착수 포함
+            count += CountConsecutive(playerType, row + dir[0], col + dir[1], dir[0], dir[1]);
+            count += CountConsecutive(playerType, row - dir[0], col - dir[1], -dir[0], -dir[1]);
+
+            if (count == 5) return true; // 정확히 5목
+        }
+        return false;
+    }
+
     
     #endregion
     
