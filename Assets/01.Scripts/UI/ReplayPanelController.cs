@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -25,12 +26,14 @@ public class ReplayPanelController : PanelController
         ClearContent();
         
        // 게임 수만큼 ReplayItem 생성
-       int gameCount = UserInformations.Instance.GetGameCount();
-       Debug.Log($"총 게임 수 : {gameCount}");
+       var gameRecords = UserInformations.Instance.currentUserData.gameRecords;
        
-       for (int i = gameCount; i >= 1; i--)
+       Debug.Log($"총 게임 수: {gameRecords.Count}, 키: {string.Join(", ", gameRecords.Keys.OrderBy(k => k))}");
+
+       foreach (var gameCount in gameRecords.Keys.OrderByDescending(x=>x))
        {
-           GameManager.GameResult result = UserInformations.Instance.GetGameResult(i);
+           GameManager.GameResult result = UserInformations.Instance.GetGameResult(gameCount);
+           Debug.Log($"Game {gameCount} 결과: {result}");
            string resultString = result switch
            {
                GameManager.GameResult.Win => "승리",
@@ -38,7 +41,7 @@ public class ReplayPanelController : PanelController
                GameManager.GameResult.Draw => "무승부",
                _ => "기권"
            };
-           AddReplay(i, "vs CPU", resultString);
+           AddReplay(gameCount, "vs CPU", resultString);
        }
     }
 
