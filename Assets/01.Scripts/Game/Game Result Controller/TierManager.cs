@@ -49,7 +49,7 @@ public class TierManager : MonoBehaviour
     /// 게임에서 이기거나 지면 점수 변경 및 승급,강등 조건 체크
     /// </summary>
     /// <param name="gameResultType">게임 결과</param>
-    public void UpdateTier(GameManager.GameResult gameResultType)
+    private void UpdateTier(GameManager.GameResult gameResultType)
     {
         switch (gameResultType)
         {
@@ -118,7 +118,7 @@ public class TierManager : MonoBehaviour
     /// </summary>
     /// <param name="tier">현재 급수</param>
     /// <returns>승급에 필요한 포인트</returns>
-    public int GetPromotionPoints(int tier)
+    private int GetPromotionPoints(int tier)
     {
         if (tier >= 10 && tier <= 18) return _pointsToPromotes[0];
         if (tier >= 5 && tier <= 9) return _pointsToPromotes[1];

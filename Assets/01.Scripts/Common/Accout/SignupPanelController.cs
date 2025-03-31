@@ -19,7 +19,7 @@ public class SignupPanelController : MonoBehaviour
     [SerializeField] private Button signupButton;
     [SerializeField] private Button basicProfileSelectionButton;
     [SerializeField] private Button firstProfileSelectionButton;
-    [SerializeField] private Button secprofileSelectionButton;
+    [SerializeField] private Button secProfileSelectionButton;
     
     [SerializeField] private GameObject checkSignPanel;
     [SerializeField] private GameObject signinPanel;

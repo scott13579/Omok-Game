@@ -38,7 +38,7 @@ public class ReplayItem : MonoBehaviour
         }
     }
 
-    public void CreateReplayGame()
+    private void CreateReplayGame()
     {
         var replayPanelObj = Instantiate(replayPanel, _canvas.transform);
         _replayManager = replayPanelObj.GetComponent<ReplayManager>();

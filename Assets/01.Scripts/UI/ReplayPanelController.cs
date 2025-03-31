@@ -48,7 +48,7 @@ public class ReplayPanelController : PanelController
     /// <summary>
     /// 리플레이 데이터를 동적으로 추가하는 함수.
     /// </summary>
-    public void AddReplay(int gameCount, string opponent, string result)
+    private void AddReplay(int gameCount, string opponent, string result)
     {
         GameObject newItem = Instantiate(replayItemPrefab, contentTransform);
         ReplayItem replayItem = newItem.GetComponent<ReplayItem>();

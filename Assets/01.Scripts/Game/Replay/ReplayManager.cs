@@ -103,7 +103,7 @@ public class ReplayManager : MonoBehaviour
         }
     }
     
-     public void GenerateBoard()
+     private void GenerateBoard()
     {
         // _board 초기화
         _board = new ReplayBlock.MarkerType[boardSize, boardSize];
@@ -166,7 +166,7 @@ public class ReplayManager : MonoBehaviour
     /// <summary>
     /// 특정 위치에 오목 알 놓기
     /// </summary>
-    public void PlaceMarker(ReplayBlock.MarkerType markerType, int row, int col)
+    private void PlaceMarker(ReplayBlock.MarkerType markerType, int row, int col)
     {
         if (row >= 0 && row < boardSize && col >= 0 && col < boardSize)
         {

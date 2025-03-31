@@ -60,7 +60,7 @@ public class GameResultPanelController : MonoBehaviour
     /// <summary>
     /// 게이지 바 정보 업데이트 
     /// </summary>
-    private void UpdateFillImage(int score, int tier, int promotionPoints)
+    private void UpdateFillImage(int score, int promotionPoints)
     {
         if (score >= 0)
         {
@@ -100,7 +100,7 @@ public class GameResultPanelController : MonoBehaviour
         
         UpdateText(score, tier, promotionPoints);
 
-        UpdateFillImage(score, tier, promotionPoints);
+        UpdateFillImage(score, promotionPoints);
     }
 
     // 메인 씬으로 변경
