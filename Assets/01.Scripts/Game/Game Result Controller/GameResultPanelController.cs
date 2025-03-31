@@ -47,7 +47,7 @@ public class GameResultPanelController : MonoBehaviour
             promotionScoreText.text = (promotionPoints * 10).ToString();
             
             gameLeftForPromotionText.text =
-                $"{promotionPoints - score} 게임 승라히면 승급합니다";
+                $"{promotionPoints - score} 게임 승리하면 승급합니다";
         }
         else
         {
